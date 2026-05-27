@@ -73,7 +73,8 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
             <img
               src={imageUrl!}
               alt={character.name}
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              className="absolute inset-0 w-full h-full object-cover"
+              style={{ objectPosition: 'right center' }}
             />
           </motion.div>
         )}
