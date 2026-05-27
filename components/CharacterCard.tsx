@@ -51,7 +51,7 @@ const CharacterCard = forwardRef<HTMLDivElement, Props>(function CharacterCard(
       style={{
         position: 'relative',
         maxWidth: 700,
-        aspectRatio: '2 / 3',   // poster ratio 2:3 — matches image generation
+        aspectRatio: '3 / 4',   // 700×933 px — fits viewport, image crops cleanly
         overflow: 'hidden',
         background: '#0a0806',
         boxShadow: [

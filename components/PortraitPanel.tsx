@@ -58,40 +58,40 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
         />
       )}
 
-      {/* ── Full-bleed portrait ────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {imgLoaded && character && (
-          <motion.div
-            key={imageUrl}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.1 }}
-            className="absolute inset-0 overflow-hidden"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageUrl!}
-              alt={character.name}
-              className="absolute inset-0 w-full h-full object-cover"
-              style={{ objectPosition: 'right center' }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Cinematic vignette over portrait */}
-      {imgLoaded && (
+      {/* ── Full-bleed portrait ─────────────────────────────────────────────
+           Uses CSS transition (not Framer Motion) so opacity completes even
+           when requestAnimationFrame is throttled in sandboxed/background tabs. */}
+      {character && imageUrl && (
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 overflow-hidden"
           style={{
-            background: `
-              radial-gradient(ellipse at 70% 40%, transparent 30%, rgba(0,0,0,0.18) 100%),
-              linear-gradient(to left, transparent 40%, rgba(0,0,0,0.15) 100%)
-            `,
+            opacity: imgLoaded ? 1 : 0,
+            transition: imgLoaded ? 'opacity 0.9s ease-in' : 'none',
+            willChange: 'opacity',
           }}
-        />
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageUrl}
+            alt={character.name}
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ objectPosition: 'right center' }}
+          />
+        </div>
       )}
+
+      {/* Cinematic vignette — fades in with portrait */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          opacity: imgLoaded ? 1 : 0,
+          transition: imgLoaded ? 'opacity 0.9s ease-in' : 'none',
+          background: `
+            radial-gradient(ellipse at 70% 40%, transparent 30%, rgba(0,0,0,0.18) 100%),
+            linear-gradient(to left, transparent 40%, rgba(0,0,0,0.15) 100%)
+          `,
+        }}
+      />
 
       {/* ── Loading animation ─────────────────────────────────────────────── */}
       <AnimatePresence>
