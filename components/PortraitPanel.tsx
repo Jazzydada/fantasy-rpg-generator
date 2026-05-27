@@ -75,7 +75,7 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
             src={imageUrl}
             alt={character.name}
             className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: 'right center' }}
+            style={{ objectPosition: 'center top' }}
           />
         </div>
       )}
@@ -87,8 +87,9 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
           opacity: imgLoaded ? 1 : 0,
           transition: imgLoaded ? 'opacity 0.9s ease-in' : 'none',
           background: `
-            radial-gradient(ellipse at 70% 40%, transparent 30%, rgba(0,0,0,0.18) 100%),
-            linear-gradient(to left, transparent 40%, rgba(0,0,0,0.15) 100%)
+            radial-gradient(ellipse at 68% 38%, transparent 28%, rgba(0,0,0,0.20) 100%),
+            linear-gradient(to right, rgba(0,0,0,0.22) 0%, transparent 34%),
+            linear-gradient(to top, rgba(0,0,0,0.34) 0%, transparent 30%)
           `,
         }}
       />

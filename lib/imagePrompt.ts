@@ -90,58 +90,54 @@ export interface PromptInput {
 // ─── Pollinations prompt (SANA model) ────────────────────────────────────────
 // Critical: character on RIGHT, dark atmospheric space on LEFT for parchment overlay
 export function generateImagePrompt(input: PromptInput): string {
-  const { species, characterClass, background, artStyle } = input
+  const { name, species, characterClass, background, appearance, inventoryItem, artStyle } = input
   const raceDesc  = RACE_EN[species]          ?? 'fantasy humanoid'
-  const classDesc = CLASS_EN[characterClass]  ?? 'adventurer'
+  const classDesc = CLASS_EN[characterClass]  ?? 'adventurer with layered fantasy clothing'
   const styleDesc = STYLE_EN[artStyle]        ?? STYLE_EN['painterly']
-  const sceneDesc = BACKGROUND_SCENE_EN[background] ?? 'dramatic fantasy environment'
+  const sceneDesc = BACKGROUND_SCENE_EN[background] ?? 'detailed cinematic fantasy environment'
 
   return [
-    'vertical fantasy RPG character portrait, 2:3 aspect ratio',
-    // ── Composition rule — must appear early so the model prioritises it ──
-    'COMPOSITION: character body on the RIGHT side of image occupying right 60 percent of frame, full body head-to-feet',
-    'LEFT 35 percent of image is intentionally dark atmospheric background fog and shadow with no character present',
-    raceDesc,
-    classDesc,
-    sceneDesc,
+    'vertical premium fantasy RPG sourcebook poster art, 4:5 composition, full body character illustration',
+    `subject: ${name}, ${raceDesc}, ${classDesc}`,
+    `setting: ${sceneDesc}`,
+    `appearance detail: ${appearance}`,
+    `signature object: ${inventoryItem}`,
+    'IMPORTANT COMPOSITION: character stands naturally on the RIGHT two thirds of the frame, full body visible head to feet, boots visible, expressive hands visible',
+    'LEFT third of the image must remain darker atmospheric environment and shadow, suitable for a parchment character sheet overlay, no face in the left third',
+    'natural asymmetrical stance, believable posture, not a centered studio portrait, environmental storytelling',
+    'lived-in costume design, layered garments, weathered leather, embroidered cloth, tiny metal fittings, worn straps, props, pouches, scuffs and patina',
+    'highly detailed face, detailed hands, realistic anatomy, rich cloth folds, realistic materials, cinematic natural light, atmospheric depth',
+    'storybook realism, grounded dark fantasy, premium Dungeons and Dragons sourcebook illustration, realistic painterly finish',
     styleDesc,
-    'storybook realism, lived-in costume detail, environmental storytelling, grounded realism',
-    'highly detailed face, detailed hands, ultra detailed cloth folds, realistic weathering, layered garments',
-    'dramatic rim lighting, natural volumetric shadow, sharp character focus',
-    'atmospheric environmental depth, rich cinematic background',
-    'ultra detailed realistic painterly D&D sourcebook illustration',
-    'premium fantasy RPG concept art, no text, no UI, no border, no watermarks',
+    'sharp focus, elegant fantasy art, no text, no letters, no UI, no frame, no border, no watermark, no logo',
   ].join(', ')
 }
 
-// ─── OpenAI DALL-E 3 prompt — explicit composition instructions ───────────────
 export function generateOpenAIPrompt(input: PromptInput): string {
-  const { species, characterClass, background, artStyle } = input
+  const { name, species, characterClass, background, appearance, inventoryItem, artStyle } = input
   const raceDesc  = RACE_EN[species]          ?? 'fantasy humanoid'
-  const classDesc = CLASS_EN[characterClass]  ?? 'adventurer'
+  const classDesc = CLASS_EN[characterClass]  ?? 'adventurer with layered fantasy clothing'
   const styleDesc = STYLE_EN[artStyle]        ?? STYLE_EN['painterly']
-  const sceneDesc = BACKGROUND_SCENE_EN[background] ?? 'dramatic fantasy environment'
+  const sceneDesc = BACKGROUND_SCENE_EN[background] ?? 'detailed cinematic fantasy environment'
 
   return (
-    `A vertical 2:3 fantasy RPG character portrait poster of a ${raceDesc} ${classDesc}. ` +
-    `Setting: ${sceneDesc}. Style: ${styleDesc}. ` +
-    `STRICT COMPOSITION: The character stands on the RIGHT side — their body fills the rightmost 60% of the frame from head to toe. ` +
-    `The LEFT 35% of the image contains only atmospheric background: dark fog, shadow, environmental depth — absolutely no part of the character overlaps the left 35%. ` +
-    `Full body visible, natural confident stance. ` +
-    `Ultra detailed painterly D&D sourcebook illustration. ` +
-    `Cinematic rim lighting. Highly detailed costume, weathered textures, realistic skin. ` +
-    `No text, no UI, no watermarks, no modern objects.`
+    `Create a vertical 4:5 premium fantasy RPG sourcebook poster illustration of ${name}, a ${raceDesc} ${classDesc}. ` +
+    `Setting: ${sceneDesc}. Appearance detail: ${appearance}. Signature object: ${inventoryItem}. Style: ${styleDesc}. ` +
+    `STRICT LAYOUT: the character must stand on the right two thirds of the image, visible from head to feet, boots and hands visible. ` +
+    `The left third must be mostly darker atmospheric background, shadow, fog, architecture or landscape only, with no important character anatomy there, because a parchment character sheet will cover it. ` +
+    `Make it feel like a finished D&D sourcebook painting, not a studio headshot: natural asymmetrical pose, environmental storytelling, lived-in costume layers, weathered leather, embroidered cloth, metal fittings, pouches, scuffs and patina. ` +
+    `Use cinematic natural light, realistic materials, rich depth, highly detailed face and hands, realistic painterly finish. ` +
+    `No text, no letters, no UI, no frame, no watermark, no modern objects.`
   )
 }
 
-// ─── URL builders ─────────────────────────────────────────────────────────────
 export function getPollinationsUrl(prompt: string, quality: 'fast' | 'high' = 'fast'): string {
   const size = quality === 'high'
-    ? { width: 1024, height: 1536 }
-    : { width: 768,  height: 1152 }
+    ? { width: 1024, height: 1280 }
+    : { width: 768,  height: 960 }
+  const model = quality === 'high' ? 'flux' : 'sana'
   const encoded = encodeURIComponent(prompt)
-  const seed = Date.now()
-  const directUrl = `https://image.pollinations.ai/prompt/${encoded}?width=${size.width}&height=${size.height}&nologo=true&seed=${seed}&model=sana`
-  // Proxy through our API route to avoid ERR_BLOCKED_BY_ORB in sandboxed browsers
+  const seed = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now())
+  const directUrl = `https://image.pollinations.ai/prompt/${encoded}?width=${size.width}&height=${size.height}&nologo=true&seed=${seed}&model=${model}&enhance=true`
   return `/api/portrait?url=${encodeURIComponent(directUrl)}`
 }

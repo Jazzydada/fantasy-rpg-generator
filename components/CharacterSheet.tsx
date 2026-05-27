@@ -1,391 +1,245 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ShipWheel, Compass, Leaf, Anchor, Coins } from 'lucide-react'
+import {
+  Anchor, BookOpen, Coins, Compass, Feather, Gem, Hammer, KeyRound,
+  Leaf, Music, Shield, ShipWheel, Skull, Sparkles, Swords, Waves,
+} from 'lucide-react'
 import { modifier } from '@/lib/generator'
 import type { Character } from '@/lib/types'
 
-// ─── SVG noise data-URIs ───────────────────────────────────────────────────────
-const NOISE_PANEL = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E")`
-const NOISE_PARCH = `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E")`
-const NOISE_FIBER = `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E")`
+const NOISE_DARK = `url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.09'/%3E%3C/svg%3E")`
+const NOISE_PARCH = `url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.52' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.18'/%3E%3C/svg%3E")`
+const FIBERS = `url("data:image/svg+xml,%3Csvg viewBox='0 0 500 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018 0.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.08'/%3E%3C/svg%3E")`
 
-// ─── Ability score rows ───────────────────────────────────────────────────────
-const ABILITY_ROWS = [
-  { abbr: 'STR', key: 'strength'     as const },
-  { abbr: 'DEX', key: 'dexterity'    as const },
-  { abbr: 'CON', key: 'constitution' as const },
-  { abbr: 'INT', key: 'intelligence' as const },
-  { abbr: 'WIS', key: 'wisdom'       as const },
-  { abbr: 'CHA', key: 'charisma'     as const },
-]
-
-// ─── Rich aged-parchment darkness — solid, no right-bleed ────────────────────
 const PANEL_BG = [
-  'radial-gradient(ellipse at   0%   0%, rgba(55,24,4,0.72) 0%, transparent 44%)',
-  'radial-gradient(ellipse at 100%   0%, rgba(45,18,3,0.58) 0%, transparent 38%)',
-  'radial-gradient(ellipse at   0% 100%, rgba(50,20,4,0.68) 0%, transparent 42%)',
-  'radial-gradient(ellipse at 100% 100%, rgba(42,16,3,0.62) 0%, transparent 40%)',
-  'radial-gradient(ellipse at  20%  8%,  rgba(68,32,7,0.55) 0%, transparent 50%)',
-  'radial-gradient(ellipse at  85% 94%,  rgba(44,18,4,0.50) 0%, transparent 46%)',
-  'radial-gradient(ellipse at  70% 22%,  rgba(58,26,5,0.28) 0%, transparent 36%)',
-  'radial-gradient(ellipse at  15% 70%,  rgba(48,20,4,0.30) 0%, transparent 38%)',
-  'linear-gradient(168deg, #1e1507 0%, #150d05 38%, #0d0903 72%, #090602 100%)',
+  'radial-gradient(ellipse at 0% 0%, rgba(69,33,7,0.55) 0%, transparent 45%)',
+  'radial-gradient(ellipse at 90% 4%, rgba(39,18,5,0.48) 0%, transparent 42%)',
+  'radial-gradient(ellipse at 4% 96%, rgba(48,20,4,0.54) 0%, transparent 42%)',
+  'linear-gradient(172deg, #21170a 0%, #171006 36%, #0d0904 74%, #090604 100%)',
 ].join(',')
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+const ABILITY_ROWS = [
+  { abbr: 'STR', key: 'strength' as const },
+  { abbr: 'DEX', key: 'dexterity' as const },
+  { abbr: 'CON', key: 'constitution' as const },
+  { abbr: 'INT', key: 'intelligence' as const },
+  { abbr: 'WIS', key: 'wisdom' as const },
+  { abbr: 'CHA', key: 'charisma' as const },
+]
 
-/** Thin horizontal rule between sections */
-function ThinRule({ margin = '7px 0' }: { margin?: string }) {
-  return (
-    <div style={{
-      height: 1,
-      margin,
-      background: 'linear-gradient(to right, rgba(160,110,40,0.40) 0%, rgba(160,110,40,0.18) 55%, transparent 100%)',
-    }} />
-  )
+type IconType = React.ElementType
+
+function getEmblemIcon(character: Character): IconType {
+  const cls = character.characterClass
+  const spc = character.species
+  const bg = character.background
+  if (bg === 'Sømand') return ShipWheel
+  if (cls === 'Barde') return Music
+  if (cls === 'Slyngel') return KeyRound
+  if (cls === 'Præst' || cls === 'Paladin') return Shield
+  if (cls === 'Troldmand' || cls === 'Hekseridder') return Sparkles
+  if (cls === 'Jæger' || cls === 'Druide') return Leaf
+  if (cls === 'Kriger' || cls === 'Munk') return Swords
+  if (spc.includes('Dværg')) return Hammer
+  if (spc === 'Kenku') return Feather
+  if (spc === 'Goblin') return Skull
+  if (spc.includes('Halvling')) return Gem
+  return Compass
 }
 
-/** Single info line — label : value */
-function InfoLine({ label, value }: { label: string; value: string }) {
+function traitIcon(label: string): IconType {
+  if (label === 'PERSONLIGHEDSTRÆK') return Compass
+  if (label === 'IDEAL') return Leaf
+  if (label === 'BÅND') return Anchor
+  if (label === 'FEJL') return Coins
+  return BookOpen
+}
+
+function scaleName(name: string) {
+  if (name.length > 20) return 'clamp(0.72rem, 1.85vw, 1.02rem)'
+  if (name.length > 15) return 'clamp(0.82rem, 2.05vw, 1.15rem)'
+  return 'clamp(0.95rem, 2.35vw, 1.34rem)'
+}
+
+function Rule({ label }: { label?: string }) {
   return (
-    <div className="flex gap-1" style={{ fontSize: '0.62rem', lineHeight: 1.52 }}>
-      {label && (
-        <span className="font-cinzel font-semibold shrink-0" style={{ color: '#c9a84c' }}>
-          {label}:
-        </span>
-      )}
-      <span style={{ color: '#deccaa' }}>{value}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '7px 0 6px' }}>
+      <span style={{ flex: 1, height: 1, background: 'linear-gradient(to right, transparent, rgba(181,136,65,0.42))' }} />
+      {label && <span className="font-cinzel" style={{ color: 'rgba(214,183,112,0.56)', letterSpacing: '0.24em', fontSize: '0.43rem', whiteSpace: 'nowrap' }}>{label}</span>}
+      <span style={{ flex: 1, height: 1, background: 'linear-gradient(to left, transparent, rgba(181,136,65,0.42))' }} />
     </div>
   )
 }
 
-/** One RPG trait row — Lucide icon + bold title + italic body */
-function TraitRow({
-  icon: Icon,
-  label,
-  text,
-  first = false,
-}: {
-  icon: React.ElementType
-  label: string
-  text: string
-  first?: boolean
-}) {
+function InfoLine({ label, value, indent = false }: { label: string; value: string; indent?: boolean }) {
   return (
-    <div style={{ marginTop: first ? 0 : 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2 }}>
-        <Icon
-          size={12}
-          strokeWidth={1.5}
-          style={{ color: 'rgba(201,168,76,0.80)', flexShrink: 0 }}
-        />
-        <span
-          className="font-cinzel font-semibold"
-          style={{ fontSize: '0.50rem', letterSpacing: '0.16em', color: '#c9a84c' }}
-        >
-          {label}
-        </span>
+    <div style={{ display: 'flex', gap: 3, paddingLeft: indent ? 9 : 0, fontSize: 'clamp(0.52rem, 1.17vw, 0.68rem)', lineHeight: 1.48 }}>
+      {label && <span className="font-cinzel" style={{ flexShrink: 0, color: '#d0ad5d', fontWeight: 700 }}>{label}:</span>}
+      <span className="font-crimson" style={{ color: '#e0d0ae' }}>{value}</span>
+    </div>
+  )
+}
+
+function FramedInfo({ character }: { character: Character }) {
+  return (
+    <div
+      style={{
+        position: 'relative',
+        marginTop: 7,
+        padding: '8px 8px 8px',
+        border: '1px solid rgba(151,107,50,0.52)',
+        background: 'rgba(9,6,3,0.55)',
+        boxShadow: 'inset 0 0 18px rgba(0,0,0,0.72), 0 1px 7px rgba(0,0,0,0.5)',
+      }}
+    >
+      <div style={{ position: 'absolute', inset: 3, border: '1px solid rgba(151,107,50,0.13)', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: NOISE_DARK, opacity: 0.65, pointerEvents: 'none' }} />
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <InfoLine label="Art (Species)" value={character.species} />
+        <InfoLine label="Klasse" value={`${character.characterClass} (${character.hitDie}, ${character.primaryAbility})`} />
+        <InfoLine label="Baggrund" value={character.background} />
+        <InfoLine label="" value={character.racialBonus} indent />
+        <InfoLine label="Sindsindstilling" value={character.alignment} />
       </div>
-      <p
-        className="font-crimson italic"
-        style={{
-          fontSize: '0.67rem',
-          color: '#cfc0a4',
-          lineHeight: 1.55,
-          margin: 0,
-          paddingLeft: 16,
-        }}
-      >
-        {text}
-      </p>
     </div>
   )
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+function AbilityBox({ character }: { character: Character }) {
+  const scores = character.abilityScores
+  const highest = Math.max(...Object.values(scores))
+  return (
+    <div
+      style={{
+        position: 'relative',
+        overflow: 'hidden',
+        marginTop: 8,
+        marginBottom: 14,
+        padding: '9px 12px 10px',
+        border: '1px solid rgba(56,32,9,0.75)',
+        background: [
+          'radial-gradient(ellipse at 20% 22%, rgba(108,64,18,0.31) 0%, transparent 36%)',
+          'radial-gradient(ellipse at 72% 72%, rgba(85,45,10,0.24) 0%, transparent 34%)',
+          'radial-gradient(ellipse at 48% 8%, rgba(255,214,135,0.18) 0%, transparent 40%)',
+          'radial-gradient(ellipse at 0% 0%, rgba(38,17,4,0.55) 0%, transparent 45%)',
+          'radial-gradient(ellipse at 100% 100%, rgba(36,15,3,0.56) 0%, transparent 46%)',
+          'linear-gradient(145deg, #d2b07b 0%, #c19355 30%, #dfbe83 54%, #b88345 100%)',
+        ].join(','),
+        boxShadow: 'inset 0 0 22px rgba(50,20,2,0.34), 0 4px 10px rgba(0,0,0,0.5)',
+      }}
+    >
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: `${NOISE_PARCH}, ${FIBERS}`, backgroundSize: '260px 260px, 500px 260px', mixBlendMode: 'multiply', opacity: 0.68 }} />
+      <div style={{ position: 'absolute', inset: 4, border: '1px solid rgba(72,40,10,0.16)' }} />
+      <Rule label="EVNEPOINT" />
+      <div style={{ position: 'relative', zIndex: 1, padding: '0 3px 1px' }}>
+        {ABILITY_ROWS.map(({ abbr, key }) => {
+          const score = scores[key]
+          const hi = score === highest
+          return (
+            <div key={abbr} style={{ display: 'grid', gridTemplateColumns: '2.45rem 1.65rem 2.5rem', alignItems: 'center', marginBottom: 1 }}>
+              <span className="font-cinzel" style={{ fontSize: 'clamp(0.66rem, 1.38vw, 0.82rem)', fontWeight: 700, letterSpacing: '0.05em', color: hi ? '#1d0b01' : '#3d210d' }}>{abbr}</span>
+              <span className="font-cinzel" style={{ fontSize: 'clamp(0.74rem, 1.55vw, 0.93rem)', fontWeight: 700, textAlign: 'right', color: '#1f0e05' }}>{score}</span>
+              <span className="font-crimson" style={{ fontSize: 'clamp(0.66rem, 1.35vw, 0.82rem)', textAlign: 'right', color: 'rgba(33,15,4,0.76)' }}>({modifier(score)})</span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function TraitRow({ label, text }: { label: string; text: string }) {
+  const Icon = traitIcon(label)
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '27px 1fr', columnGap: 8, marginTop: 9, alignItems: 'start' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 3 }}>
+        <Icon size={22} strokeWidth={1.55} style={{ color: '#d6b56d', opacity: 0.86, filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.7))' }} />
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+          <h3 className="font-cinzel" style={{ color: '#d7bd83', fontSize: 'clamp(0.50rem, 1.07vw, 0.63rem)', lineHeight: 1, letterSpacing: '0.08em', fontWeight: 700 }}>{label}</h3>
+          <span style={{ flex: 1, height: 1, background: 'linear-gradient(to right, rgba(181,136,65,0.42), transparent)' }} />
+        </div>
+        <p className="font-crimson" style={{ color: '#e1d2b2', fontSize: 'clamp(0.56rem, 1.18vw, 0.70rem)', lineHeight: 1.34, margin: 0 }}>{text}</p>
+      </div>
+    </div>
+  )
+}
+
+function Emblem({ character }: { character: Character }) {
+  const Icon = getEmblemIcon(character)
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'auto', paddingBottom: 8, paddingTop: 10 }}>
+      <div style={{ position: 'relative', width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', background: [
+        'radial-gradient(circle at 34% 28%, rgba(255,226,166,0.45) 0%, transparent 38%)',
+        'radial-gradient(circle at 50% 56%, #d8b774 0%, #bd914d 42%, #7b4b1d 100%)',
+      ].join(','), border: '2px solid rgba(46,22,5,0.82)', boxShadow: 'inset 0 2px 7px rgba(255,222,150,0.18), inset 0 -5px 14px rgba(0,0,0,0.5), 0 5px 20px rgba(0,0,0,0.92)' }}>
+        <div style={{ position: 'absolute', inset: 5, borderRadius: '50%', border: '1px solid rgba(48,23,7,0.42)' }} />
+        <div style={{ position: 'absolute', inset: 11, borderRadius: '50%', border: '1px solid rgba(48,23,7,0.24)' }} />
+        <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', backgroundImage: NOISE_PARCH, mixBlendMode: 'multiply', opacity: 0.5 }} />
+        <Icon size={28} strokeWidth={1.25} style={{ color: '#241003', filter: 'drop-shadow(0 1px 0 rgba(255,216,142,0.20))' }} />
+      </div>
+    </div>
+  )
+}
+
 interface Props { character: Character | null; isGenerating: boolean }
 
 export default function CharacterSheet({ character, isGenerating }: Props) {
-  if (isGenerating) {
+  if (isGenerating || !character) {
     return (
-      <div className="h-full flex flex-col items-center justify-center gap-3"
-        style={{ background: PANEL_BG }}>
-        <div className="font-cinzel text-xs tracking-widest animate-pulse"
-          style={{ color: 'rgba(201,168,76,0.4)' }}>
-          Konsulterer skæbnen…
-        </div>
-        <div className="flex gap-1.5">
-          {[0, 1, 2].map(i => (
-            <div key={i} className="w-1.5 h-1.5 rounded-full animate-bounce"
-              style={{ background: 'rgba(201,168,76,0.35)', animationDelay: `${i * 0.15}s` }} />
-          ))}
+      <div className="h-full flex flex-col items-center justify-center gap-3" style={{ background: PANEL_BG }}>
+        <Compass size={34} style={{ color: 'rgba(201,168,76,0.18)' }} />
+        <div className="font-cinzel text-xs tracking-widest animate-pulse" style={{ color: 'rgba(201,168,76,0.38)' }}>
+          {isGenerating ? 'Konsulterer skæbnen…' : 'Generér en karakter'}
         </div>
       </div>
     )
   }
-
-  if (!character) {
-    return (
-      <div className="h-full flex flex-col items-center justify-center gap-2"
-        style={{ background: PANEL_BG }}>
-        <span style={{ fontSize: '2rem', opacity: 0.15 }}>⚔</span>
-        <p className="font-cinzel text-center px-4"
-          style={{ color: 'rgba(201,168,76,0.3)', fontSize: '0.63rem', letterSpacing: '0.08em', lineHeight: 1.6 }}>
-          Generér en karakter<br />for at begynde
-        </p>
-      </div>
-    )
-  }
-
-  const scores       = character.abilityScores
-  const highestScore = Math.max(...Object.values(scores))
 
   return (
-    <motion.div
-      key={character.id}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="h-full overflow-hidden"
-      style={{ background: PANEL_BG, position: 'relative' }}
-    >
-      {/* ── Texture layers ────────────────────────────────────────────────── */}
-      <div className="absolute inset-0 pointer-events-none"
-        style={{ backgroundImage: NOISE_PANEL, zIndex: 0 }} />
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: NOISE_FIBER, backgroundSize: '400px 200px',
-        mixBlendMode: 'overlay', opacity: 0.55, zIndex: 0,
-      }} />
+    <motion.div key={character.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="h-full overflow-hidden" style={{ position: 'relative', background: PANEL_BG }}>
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: `${NOISE_DARK}, ${FIBERS}`, backgroundSize: '220px 220px, 500px 260px', opacity: 0.92, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: [
+        'linear-gradient(to right, rgba(255,220,150,0.04), transparent 28%)',
+        'radial-gradient(ellipse at 50% 0%, transparent 35%, rgba(0,0,0,0.28) 100%)',
+        'radial-gradient(ellipse at 50% 100%, transparent 42%, rgba(0,0,0,0.42) 100%)',
+      ].join(',') }} />
 
-      {/* ── Page-edge vignettes ───────────────────────────────────────────── */}
-      <div className="absolute inset-0 pointer-events-none" style={{
-        zIndex: 0,
-        background: [
-          'radial-gradient(ellipse at 50%   0%, transparent 38%, rgba(0,0,0,0.32) 100%)',
-          'radial-gradient(ellipse at 50% 100%, transparent 38%, rgba(0,0,0,0.38) 100%)',
-          'radial-gradient(ellipse at  0%  50%, transparent 30%, rgba(0,0,0,0.22) 100%)',
-        ].join(','),
-      }} />
-
-      {/* ── Content ───────────────────────────────────────────────────────── */}
-      <div className="relative flex flex-col p-3 pb-2" style={{ zIndex: 2, height: '100%' }}>
-
-        {/* ── Name block ─────────────────────────────────────────────────── */}
-        <div className="text-center" style={{ marginBottom: 2, paddingTop: 4 }}>
-          {/* Top ornament line */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 5 }}>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(to right, transparent, rgba(160,110,40,0.40))' }} />
-            <span style={{ fontSize: '0.55rem', color: 'rgba(160,110,40,0.45)' }}>✦</span>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(to left, transparent, rgba(160,110,40,0.40))' }} />
-          </div>
-
-          {/* Name — significantly larger than before */}
-          <h1
-            className="font-cinzel-decorative font-bold uppercase leading-tight"
-            style={{
-              fontSize: 'clamp(0.78rem, 2.0vw, 1.22rem)',
-              color: '#ecdcb4',
-              textShadow: '0 1px 12px rgba(0,0,0,0.98)',
-              letterSpacing: '0.04em',
-              wordBreak: 'break-word',
-              hyphens: 'auto',
-            }}
-          >
+      <div style={{ position: 'relative', zIndex: 2, height: '100%', display: 'flex', flexDirection: 'column', padding: '17px 15px 10px 15px' }}>
+        <div style={{ textAlign: 'center', paddingTop: 2 }}>
+          <h1 className="font-cinzel-decorative uppercase" style={{ color: '#efe0bd', textShadow: '0 1px 9px rgba(0,0,0,0.96)', fontWeight: 900, fontSize: scaleName(character.name), letterSpacing: '0.045em', lineHeight: 0.96, wordBreak: 'break-word' }}>
             {character.name}
           </h1>
-
-          {/* Subtitle: · RACE · CLASS · */}
-          <p className="font-cinzel" style={{
-            fontSize: '0.50rem',
-            color: 'rgba(201,168,76,0.62)',
-            letterSpacing: '0.10em',
-            marginTop: 3,
-          }}>
-            · {character.species} · {character.characterClass} ·
-          </p>
-
-          {/* Bottom ornament */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 5 }}>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(to right, transparent, rgba(160,110,40,0.28))' }} />
-            <span style={{ fontSize: '0.36rem', color: 'rgba(160,110,40,0.28)', letterSpacing: '0.15em' }}>◆ ◆ ◆</span>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(to left, transparent, rgba(160,110,40,0.28))' }} />
-          </div>
-        </div>
-
-        {/* ── Core info ─────────────────────────────────────────────────── */}
-        <ThinRule margin="4px 0 6px" />
-        <div>
-          <InfoLine label="Art"          value={character.species} />
-          <InfoLine label="Klasse"       value={`${character.characterClass} · ${character.hitDie}`} />
-          <InfoLine label="Baggrund"     value={character.background} />
-          <InfoLine label="Sindstilling" value={character.alignment} />
-        </div>
-
-        {/* ── Ability scores — parchment inset ──────────────────────────── */}
-        <ThinRule margin="8px 0 6px" />
-        <div className="relative" style={{
-          overflow: 'hidden',
-          marginBottom: 6,
-          background: [
-            'radial-gradient(ellipse at 22% 65%, rgba(98,56,12,0.30)  0%, transparent 36%)',
-            'radial-gradient(ellipse at 78% 20%, rgba(80,42,8,0.26)   0%, transparent 32%)',
-            'radial-gradient(ellipse at 55% 88%, rgba(70,34,6,0.22)   0%, transparent 28%)',
-            'radial-gradient(ellipse at 65% 52%, rgba(55,28,5,0.16)   0%, transparent 24%)',
-            'radial-gradient(ellipse at 38% 12%, rgba(88,48,10,0.20)  0%, transparent 30%)',
-            'radial-gradient(ellipse at   0%   0%, rgba(18,7,1,0.68)  0%, transparent 42%)',
-            'radial-gradient(ellipse at 100%   0%, rgba(16,6,1,0.60)  0%, transparent 38%)',
-            'radial-gradient(ellipse at 100% 100%, rgba(20,9,1,0.70)  0%, transparent 42%)',
-            'radial-gradient(ellipse at   0% 100%, rgba(18,7,1,0.68)  0%, transparent 42%)',
-            'linear-gradient(148deg, #a47234 0%, #c28e4c 14%, #ba8840 30%, #c89a54 50%, #b58238 66%, #be8c4a 82%, #ae7c3c 100%)',
-          ].join(','),
-          padding: '7px 10px 8px',
-          border: '1px solid rgba(78,44,7,0.65)',
-          boxShadow: [
-            'inset 0 0 18px rgba(0,0,0,0.45)',
-            'inset 0 1px 0 rgba(255,228,140,0.08)',
-            '0 3px 10px rgba(0,0,0,0.60)',
-          ].join(','),
-        }}>
-          {/* Paper fold crease */}
-          <div style={{
-            position: 'absolute', left: 0, right: 0, top: '50%', height: 1, zIndex: 1, pointerEvents: 'none',
-            background: 'linear-gradient(to right, transparent 5%, rgba(58,26,4,0.16) 25%, rgba(68,30,5,0.22) 50%, rgba(58,26,4,0.14) 75%, transparent 95%)',
-          }} />
-          <div style={{
-            position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none',
-            backgroundImage: NOISE_PARCH, backgroundSize: '200px 200px', mixBlendMode: 'overlay',
-          }} />
-          <div style={{ position: 'relative', zIndex: 3 }}>
-            {/* Arrow header */}
-            <div style={{ textAlign: 'center', marginBottom: 5 }}>
-              <span className="font-cinzel" style={{
-                fontSize: '0.40rem', letterSpacing: '0.20em', color: 'rgba(34,16,4,0.62)',
-              }}>
-                ← EVNEPOINT →
-              </span>
-            </div>
-            {ABILITY_ROWS.map(({ abbr, key }) => {
-              const score = scores[key]
-              const mod   = modifier(score)
-              const hi    = score === highestScore
-              return (
-                <div key={abbr} style={{
-                  display: 'grid',
-                  gridTemplateColumns: '2.6rem 2.0rem 2.4rem',
-                  alignItems: 'center',
-                  marginBottom: 1,
-                }}>
-                  <span className="font-cinzel font-bold" style={{
-                    fontSize: '0.63rem', letterSpacing: '0.06em',
-                    color: hi ? '#3a1800' : '#3c2010',
-                  }}>
-                    {abbr}
-                  </span>
-                  <span className="font-cinzel font-bold" style={{
-                    fontSize: '0.82rem', textAlign: 'right',
-                    color: hi ? '#170500' : '#231408',
-                  }}>
-                    {score}
-                  </span>
-                  <span className="font-crimson" style={{
-                    fontSize: '0.70rem', textAlign: 'right',
-                    color: 'rgba(34,16,4,0.65)',
-                  }}>
-                    ({mod})
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* ── Character traits — icon + label + italic body ──────────────── */}
-        <ThinRule margin="3px 0 6px" />
-        <div>
-          <TraitRow icon={Compass} label="Personlighedstræk" text={character.personalityTrait} first />
-          <TraitRow icon={Leaf}    label="Ideal"              text={character.ideal} />
-          <TraitRow icon={Anchor}  label="Bånd"               text={character.bond} />
-          <TraitRow icon={Coins}   label="Fejl"               text={character.flaw} />
-        </div>
-
-        {/* ── Companion ─────────────────────────────────────────────────── */}
-        {character.companion && (
-          <div style={{ marginTop: 8 }}>
-            <ThinRule margin="0 0 5px" />
-            <p className="font-crimson italic"
-              style={{ fontSize: '0.65rem', color: '#c9b07a', lineHeight: 1.5 }}>
-              {character.companion}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', marginTop: 7 }}>
+            <span style={{ width: 18, height: 1, background: 'rgba(201,168,76,0.43)' }} />
+            <p className="font-cinzel" style={{ color: 'rgba(211,181,113,0.58)', letterSpacing: '0.13em', fontSize: 'clamp(0.48rem, 1.08vw, 0.62rem)', margin: 0 }}>
+              {character.species} · {character.characterClass}
             </p>
+            <span style={{ width: 18, height: 1, background: 'rgba(201,168,76,0.43)' }} />
+          </div>
+        </div>
+
+        <FramedInfo character={character} />
+        <AbilityBox character={character} />
+
+        <div style={{ marginTop: 2 }}>
+          <TraitRow label="PERSONLIGHEDSTRÆK" text={character.personalityTrait} />
+          <TraitRow label="IDEAL" text={character.ideal} />
+          <TraitRow label="BÅND" text={character.bond} />
+          <TraitRow label="FEJL" text={character.flaw} />
+        </div>
+
+        {character.companion && (
+          <div style={{ marginTop: 16 }}>
+            <Rule />
+            <p className="font-cinzel" style={{ color: 'rgba(201,168,76,0.37)', fontSize: 'clamp(0.45rem, 1vw, 0.58rem)', letterSpacing: '0.14em', marginBottom: 3 }}>LEDSAGER</p>
+            <p className="font-crimson italic" style={{ color: '#d7c28c', fontSize: 'clamp(0.55rem, 1.17vw, 0.7rem)', lineHeight: 1.34, margin: 0 }}>{character.companion}</p>
           </div>
         )}
 
-        {/* ── Ship-wheel medallion — bottom of panel ─────────────────────── */}
-        <div className="flex flex-col items-center" style={{ marginTop: 'auto', paddingTop: 8, paddingBottom: 4 }}>
-          {/* Ornamental rule */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, width: '100%', marginBottom: 9 }}>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(to right, transparent, rgba(160,110,40,0.28))' }} />
-            <span style={{ fontSize: '0.36rem', color: 'rgba(160,110,40,0.26)', letterSpacing: '0.2em' }}>✦ ✦ ✦</span>
-            <div style={{ flex: 1, height: 1, background: 'linear-gradient(to left, transparent, rgba(160,110,40,0.28))' }} />
-          </div>
-
-          {/* 68px engraved coin medallion — ShipWheel always (matches reference) */}
-          <div style={{
-            position: 'relative',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: 68, height: 68,
-            borderRadius: '50%',
-            background: [
-              'radial-gradient(ellipse at 35% 28%, rgba(255,200,110,0.22) 0%, transparent 44%)',
-              'radial-gradient(ellipse at 50% 50%, #b87830 0%, #9a6020 38%, #7c4214 66%, #5e2c08 100%)',
-            ].join(','),
-            border: '2px solid rgba(48,20,3,0.85)',
-            boxShadow: [
-              'inset 0 2px 6px rgba(255,210,110,0.16)',
-              'inset 0 -3px 10px rgba(0,0,0,0.60)',
-              '0 5px 22px rgba(0,0,0,0.90)',
-              '0 0 12px rgba(130,65,8,0.20)',
-            ].join(','),
-          }}>
-            {/* Outer engraved ring */}
-            <div style={{
-              position: 'absolute', inset: 3, borderRadius: '50%',
-              border: '1px solid rgba(32,12,2,0.55)',
-              boxShadow: 'inset 0 1px 2px rgba(255,195,90,0.08)',
-            }} />
-            {/* Inner ring */}
-            <div style={{
-              position: 'absolute', inset: 7, borderRadius: '50%',
-              border: '1px solid rgba(32,12,2,0.32)',
-            }} />
-            {/* Grain on seal face */}
-            <div style={{
-              position: 'absolute', inset: 0, borderRadius: '50%',
-              backgroundImage: NOISE_PARCH, backgroundSize: '100px 100px',
-              mixBlendMode: 'overlay', opacity: 0.65, pointerEvents: 'none',
-            }} />
-            <ShipWheel
-              size={26}
-              strokeWidth={1.1}
-              style={{
-                color: 'rgba(16,6,1,0.85)',
-                position: 'relative', zIndex: 1,
-                filter: 'drop-shadow(0 1px 1px rgba(255,195,80,0.12))',
-              }}
-            />
-          </div>
-
-          {/* Level badge */}
-          <div className="font-cinzel" style={{
-            marginTop: 5,
-            fontSize: '0.38rem',
-            letterSpacing: '0.22em',
-            color: 'rgba(201,168,76,0.30)',
-          }}>
-            NIVEAU {character.level}
-          </div>
-        </div>
-
+        <Emblem character={character} />
       </div>
     </motion.div>
   )
