@@ -116,7 +116,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No URL in OpenAI response' }, { status: 502 })
     }
 
-    return NextResponse.json({ url })
+    // Fetch the temporary OpenAI image and return it as a data URL.
+    // This prevents html2canvas exports from silently failing because of CORS/tainted canvas.
+    const img = await fetch(url, { signal: AbortSignal.timeout(50_000) })
+    if (!img.ok) {
+      return NextResponse.json({ error: `Could not fetch generated image (${img.status})` }, { status: 502 })
+    }
+    const contentType = img.headers.get('content-type') ?? 'image/png'
+    const arrayBuffer = await img.arrayBuffer()
+    const base64 = Buffer.from(arrayBuffer).toString('base64')
+
+    return NextResponse.json({ url: `data:${contentType};base64,${base64}` })
   } catch (err: unknown) {
     const isTimeout = err instanceof Error && err.name === 'TimeoutError'
     return NextResponse.json(

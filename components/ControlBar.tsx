@@ -77,7 +77,7 @@ export default function ControlBar({
       <div className="absolute top-0 inset-x-12 h-px"
         style={{ background: 'linear-gradient(to right, transparent, rgba(201,168,76,0.18), transparent)' }} />
 
-      <Btn onClick={onGenerate}          loading={isGenerating}    icon={<Wand2 size={11} />}    label="Generér"        primary title="Generér ny karakter" />
+      <Btn onClick={onGenerate}          disabled={isLoadingImage} loading={isGenerating}    icon={<Wand2 size={11} />}    label="Generér"        primary title="Generér ny karakter" />
       <Btn onClick={onRegenerateImage}   disabled={!hasCharacter}  loading={isLoadingImage}  icon={<Image size={11} />}    label="Nyt portræt"    title="Generér nyt portræt" />
 
       {/* Quality toggle */}
@@ -112,8 +112,8 @@ export default function ControlBar({
         ))}
       </div>
 
-      <Btn onClick={onExport}            disabled={!hasCharacter}  loading={exportingPng}    icon={<Download size={11} />} label="PNG"  title="Gem som PNG" />
-      <Btn onClick={onExportPdf}         disabled={!hasCharacter}  loading={exportingPdf}    icon={<FileText size={11} />} label="PDF"  title="Gem som PDF" />
+      <Btn onClick={onExport}            disabled={!hasCharacter || isLoadingImage}  loading={exportingPng}    icon={<Download size={11} />} label="PNG"  title="Gem som PNG" />
+      <Btn onClick={onExportPdf}         disabled={!hasCharacter || isLoadingImage}  loading={exportingPdf}    icon={<FileText size={11} />} label="PDF"  title="Gem som PDF" />
       <Btn onClick={onSave}              disabled={!hasCharacter}                            icon={<Bookmark size={11} />} label="Gem"            title="Gem karakter" />
       <Btn onClick={onShowSaved}                                                             icon={<BookOpen size={11} />}
         label={savedCount > 0 ? `Samling (${savedCount})` : 'Samling'} title="Vis gemte karakterer" />

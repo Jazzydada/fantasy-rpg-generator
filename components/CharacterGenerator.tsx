@@ -56,7 +56,9 @@ export default function CharacterGenerator() {
   const [imageUrl,       setImageUrl]       = useState<string | null>(null)
   const [isGenerating,   setIsGenerating]   = useState(false)
   const [isLoadingImage, setIsLoadingImage] = useState(false)
+  const [imageStartedAt, setImageStartedAt] = useState<number | null>(null)
   const [imageError,     setImageError]     = useState<string | null>(null)
+  const [exportMessage,  setExportMessage]  = useState<string | null>(null)
   const [showSaved,      setShowSaved]      = useState(false)
   const [showZoom,       setShowZoom]       = useState(false)
   const [exportingPng,   setExportingPng]   = useState(false)
@@ -75,13 +77,16 @@ export default function CharacterGenerator() {
       pendingCache.current = null
     }
     setIsLoadingImage(false)
+    setImageStartedAt(null)
     setImageError(null)
   }, [])
 
   // ─── Trigger image for a given character ─────────────────────────────────
-  const triggerImage = useCallback(async (char: Character, q: 'fast' | 'high') => {
+  const triggerImage = useCallback(async (char: Character, q: 'fast' | 'high', forceNew = false) => {
     setIsLoadingImage(true)
-    setImageUrl(null)
+    setImageStartedAt(Date.now())
+    // Keep the old portrait visible until the new one is ready, but remount the loader/preloader.
+    // This makes long image generations feel intentional instead of broken.
     setImageError(null)
 
     if (q === 'high') {
@@ -91,24 +96,27 @@ export default function CharacterGenerator() {
         const url    = await fetchOpenAIImage(prompt)
         setImageUrl(url)
         setIsLoadingImage(false)
+        setImageStartedAt(null)
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Fejl'
         console.error('[OpenAI portrait]', msg)
         setImageError(msg)
         setIsLoadingImage(false)
+        setImageStartedAt(null)
       }
     } else {
       // ── Pollinations path (Sana model) ────────────────────────────────
       const cacheKey = makeCacheKey(char.imagePrompt, q)
-      const cached   = getCachedImageUrl(cacheKey)
+      const cached   = forceNew ? undefined : getCachedImageUrl(cacheKey)
       if (cached) {
         setImageUrl(cached)
         setIsLoadingImage(false)
+        setImageStartedAt(null)
         return
       }
       // Small delay so the loading animation renders before the URL sets
       setTimeout(() => {
-        const url = getPollinationsUrl(char.imagePrompt, q)
+        const url = getPollinationsUrl(char.imagePrompt, q, forceNew)
         pendingCache.current = { key: cacheKey, url }
         setImageUrl(url)
       }, 50)
@@ -129,30 +137,49 @@ export default function CharacterGenerator() {
 
   const handleRegenerateImage = useCallback(async () => {
     if (!character || isLoadingImage) return
-    await triggerImage(character, quality)
+    await triggerImage(character, quality, true)
   }, [character, isLoadingImage, quality, triggerImage])
 
   const handleExportPng = useCallback(async () => {
     if (!cardRef.current || !character || exportingPng) return
+    if (isLoadingImage) {
+      setExportMessage('Vent til portrættet er færdigt før PNG eksport')
+      setTimeout(() => setExportMessage(null), 2600)
+      return
+    }
     setExportingPng(true)
     try {
       const html2canvas = (await import('html2canvas')).default
       const canvas = await html2canvas(cardRef.current, {
-        scale: 2, backgroundColor: '#0d0b07', useCORS: true, allowTaint: false, logging: false,
+        scale: 2,
+        backgroundColor: '#0d0b07',
+        useCORS: true,
+        allowTaint: false,
+        imageTimeout: 30_000,
+        logging: false,
       })
       const link = document.createElement('a')
       link.download = `${character.name.replace(/\s+/g, '-').toLowerCase()}-karakterkort.png`
       link.href = canvas.toDataURL('image/png')
       link.click()
+      setExportMessage('PNG gemt')
+      setTimeout(() => setExportMessage(null), 1800)
     } catch (err) {
       console.error('PNG eksport fejlede:', err)
+      setExportMessage('PNG eksport fejlede — prøv igen når portrættet er færdigt')
+      setTimeout(() => setExportMessage(null), 3200)
     } finally {
       setExportingPng(false)
     }
-  }, [character, exportingPng])
+  }, [character, exportingPng, isLoadingImage])
 
   const handleExportPdf = useCallback(async () => {
     if (!cardRef.current || !character || exportingPdf) return
+    if (isLoadingImage) {
+      setExportMessage('Vent til portrættet er færdigt før PDF eksport')
+      setTimeout(() => setExportMessage(null), 2600)
+      return
+    }
     setExportingPdf(true)
     try {
       const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
@@ -160,7 +187,12 @@ export default function CharacterGenerator() {
         import('jspdf'),
       ])
       const canvas = await html2canvas(cardRef.current, {
-        scale: 2, backgroundColor: '#0d0b07', useCORS: true, allowTaint: false, logging: false,
+        scale: 2,
+        backgroundColor: '#0d0b07',
+        useCORS: true,
+        allowTaint: false,
+        imageTimeout: 30_000,
+        logging: false,
       })
       const imgData = canvas.toDataURL('image/png')
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
@@ -171,12 +203,16 @@ export default function CharacterGenerator() {
       const ih = canvas.height * ratio
       pdf.addImage(imgData, 'PNG', (pw - iw) / 2, (ph - ih) / 2, iw, ih)
       pdf.save(`${character.name.replace(/\s+/g, '-').toLowerCase()}-karakterkort.pdf`)
+      setExportMessage('PDF gemt')
+      setTimeout(() => setExportMessage(null), 1800)
     } catch (err) {
       console.error('PDF eksport fejlede:', err)
+      setExportMessage('PDF eksport fejlede — prøv igen når portrættet er færdigt')
+      setTimeout(() => setExportMessage(null), 3200)
     } finally {
       setExportingPdf(false)
     }
-  }, [character, exportingPdf])
+  }, [character, exportingPdf, isLoadingImage])
 
   const handleSave = useCallback(() => {
     if (!character) return
@@ -237,14 +273,14 @@ export default function CharacterGenerator() {
 
         {/* ── Save flash ─────────────────────────────────────────────────── */}
         <AnimatePresence>
-          {saveFlash && (
+          {(saveFlash || exportMessage) && (
             <motion.div
               initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}
               className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2"
               style={{ background: 'rgba(13,11,7,0.97)', border: '1px solid rgba(201,168,76,0.45)', boxShadow: '0 0 20px rgba(201,168,76,0.15)' }}
             >
               <span className="font-cinzel tracking-widest" style={{ fontSize: '0.65rem', color: '#d4af37' }}>
-                ✦ Karakter gemt
+                {exportMessage ? `✦ ${exportMessage}` : '✦ Karakter gemt'}
               </span>
             </motion.div>
           )}
@@ -291,6 +327,8 @@ export default function CharacterGenerator() {
             imageUrl={imageUrl}
             isGenerating={isGenerating}
             isLoadingImage={isLoadingImage}
+            imageStartedAt={imageStartedAt}
+            quality={quality}
             onImageLoad={handleImageLoad}
             onZoom={() => setShowZoom(true)}
           />

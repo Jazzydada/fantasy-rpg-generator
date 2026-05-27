@@ -15,12 +15,14 @@ interface Props {
   imageUrl: string | null
   isGenerating: boolean
   isLoadingImage: boolean
+  imageStartedAt: number | null
+  quality: 'fast' | 'high'
   onImageLoad: () => void
   onZoom: () => void
 }
 
 const CharacterCard = forwardRef<HTMLDivElement, Props>(function CharacterCard(
-  { character, imageUrl, isGenerating, isLoadingImage, onImageLoad, onZoom },
+  { character, imageUrl, isGenerating, isLoadingImage, imageStartedAt, quality, onImageLoad, onZoom },
   ref
 ) {
   return (
@@ -49,6 +51,8 @@ const CharacterCard = forwardRef<HTMLDivElement, Props>(function CharacterCard(
           character={character}
           imageUrl={imageUrl}
           isLoadingImage={isLoadingImage}
+          imageStartedAt={imageStartedAt}
+          quality={quality}
           onImageLoad={onImageLoad}
           onZoom={onZoom}
         />

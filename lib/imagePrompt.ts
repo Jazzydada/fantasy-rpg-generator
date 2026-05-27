@@ -131,13 +131,12 @@ export function generateOpenAIPrompt(input: PromptInput): string {
   )
 }
 
-export function getPollinationsUrl(prompt: string, quality: 'fast' | 'high' = 'fast'): string {
+export function getPollinationsUrl(prompt: string, quality: 'fast' | 'high' = 'fast', forceNew = false): string {
   const size = quality === 'high'
     ? { width: 1024, height: 1280 }
     : { width: 768,  height: 960 }
-  const model = quality === 'high' ? 'flux' : 'sana'
   const encoded = encodeURIComponent(prompt)
-  const seed = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Date.now())
-  const directUrl = `https://image.pollinations.ai/prompt/${encoded}?width=${size.width}&height=${size.height}&nologo=true&seed=${seed}&model=${model}&enhance=true`
+  const seed = `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`
+  const directUrl = `https://image.pollinations.ai/prompt/${encoded}?width=${size.width}&height=${size.height}&nologo=true&seed=${seed}&model=sana&enhance=false&safe=true&cache=${forceNew ? 'false' : 'true'}`
   return `/api/portrait?url=${encodeURIComponent(directUrl)}`
 }

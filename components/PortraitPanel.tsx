@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Character } from '@/lib/types'
 
@@ -8,18 +8,32 @@ interface Props {
   character: Character | null
   imageUrl: string | null
   isLoadingImage: boolean
+  imageStartedAt: number | null
+  quality: 'fast' | 'high'
   onImageLoad: () => void
   onZoom: () => void
 }
 
 const LOADING_RUNES = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚾ', 'ᛁ', 'ᛃ']
 
-export default function PortraitPanel({ character, imageUrl, isLoadingImage, onImageLoad, onZoom }: Props) {
+export default function PortraitPanel({ character, imageUrl, isLoadingImage, imageStartedAt, quality, onImageLoad, onZoom }: Props) {
   // Remounted fresh for each imageUrl via key={imageUrl ?? 'empty'} in CharacterCard.
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError,  setImgError]  = useState(false)
   const [retryKey,  setRetryKey]  = useState(0)
   const retryCount = useRef(0)
+  const [elapsed, setElapsed] = useState(0)
+
+  useEffect(() => {
+    if (!isLoadingImage || !imageStartedAt) {
+      setElapsed(0)
+      return
+    }
+    const tick = () => setElapsed(Math.max(0, Math.floor((Date.now() - imageStartedAt) / 1000)))
+    tick()
+    const id = window.setInterval(tick, 1000)
+    return () => window.clearInterval(id)
+  }, [isLoadingImage, imageStartedAt])
 
   const handleLoad = useCallback(() => {
     setImgLoaded(true)
@@ -37,7 +51,10 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
     }
   }, [onImageLoad])
 
-  const showLoading = character && imageUrl && !imgLoaded && !imgError
+  const showLoading = !!character && isLoadingImage && !imgError
+  const estimate = quality === 'high' ? 45 : 18
+  const remaining = Math.max(0, estimate - elapsed)
+  const progress = Math.min(100, Math.round((elapsed / estimate) * 100))
 
   return (
     <div
@@ -75,7 +92,7 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
             src={imageUrl}
             alt={character.name}
             className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: 'center top' }}
+            style={{ objectPosition: '62% center' }}
           />
         </div>
       )}
@@ -87,9 +104,8 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
           opacity: imgLoaded ? 1 : 0,
           transition: imgLoaded ? 'opacity 0.9s ease-in' : 'none',
           background: `
-            radial-gradient(ellipse at 68% 38%, transparent 28%, rgba(0,0,0,0.20) 100%),
-            linear-gradient(to right, rgba(0,0,0,0.22) 0%, transparent 34%),
-            linear-gradient(to top, rgba(0,0,0,0.34) 0%, transparent 30%)
+            radial-gradient(ellipse at 70% 40%, transparent 30%, rgba(0,0,0,0.18) 100%),
+            linear-gradient(to left, transparent 40%, rgba(0,0,0,0.15) 100%)
           `,
         }}
       />
@@ -133,10 +149,22 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, onI
                 className="absolute inset-6 rounded-full"
                 style={{ border: '1px solid rgba(201,168,76,0.12)' }} />
             </div>
-            <p className="font-cinzel tracking-widest"
-              style={{ fontSize: '0.6rem', color: 'rgba(201,168,76,0.4)' }}>
-              Maner portræt frem…
-            </p>
+            <div className="text-center">
+              <p className="font-cinzel tracking-widest"
+                style={{ fontSize: '0.6rem', color: 'rgba(201,168,76,0.48)' }}>
+                Maner portræt frem…
+              </p>
+              <p className="font-crimson italic mt-1"
+                style={{ fontSize: '0.68rem', color: 'rgba(201,168,76,0.34)' }}>
+                {elapsed < estimate ? `ca. ${remaining}s tilbage` : `stadig i gang · ${elapsed}s`}
+              </p>
+              <div className="mt-3 h-px w-40 overflow-hidden" style={{ background: 'rgba(201,168,76,0.13)' }}>
+                <div style={{ width: `${progress}%`, height: '100%', background: 'rgba(201,168,76,0.48)', transition: 'width 0.35s ease' }} />
+              </div>
+              <p className="font-cinzel mt-2" style={{ fontSize: '0.48rem', letterSpacing: '0.13em', color: 'rgba(201,168,76,0.22)' }}>
+                {quality === 'high' ? 'OpenAI / høj kvalitet' : 'Hurtig preview'}
+              </p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
