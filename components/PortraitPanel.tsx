@@ -62,12 +62,16 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, ima
       style={{ background: '#0a0806', cursor: imgLoaded ? 'pointer' : 'default' }}
       onClick={imgLoaded ? onZoom : undefined}
     >
-      {/* ── Hidden preloader — no crossOrigin to avoid CORS rejection ─────── */}
+      {/* ── Hidden preloader ──────────────────────────────────────────────────
+           crossOrigin="anonymous" ensures the browser caches the image with CORS
+           headers from our /api/portrait proxy (which returns ACAO:*).
+           This prevents html2canvas from getting a tainted canvas on export. */}
       {imageUrl && character && (
         <img
           key={retryKey}
           src={imageUrl}
           alt=""
+          crossOrigin="anonymous"
           onLoad={handleLoad}
           onError={handleError}
           aria-hidden
@@ -77,7 +81,8 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, ima
 
       {/* ── Full-bleed portrait ─────────────────────────────────────────────
            Uses CSS transition (not Framer Motion) so opacity completes even
-           when requestAnimationFrame is throttled in sandboxed/background tabs. */}
+           when requestAnimationFrame is throttled in sandboxed/background tabs.
+           crossOrigin="anonymous" lets html2canvas export without tainted canvas. */}
       {character && imageUrl && (
         <div
           className="absolute inset-0 overflow-hidden"
@@ -91,8 +96,9 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, ima
           <img
             src={imageUrl}
             alt={character.name}
+            crossOrigin="anonymous"
             className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: '62% center' }}
+            style={{ objectPosition: 'right center' }}
           />
         </div>
       )}

@@ -166,7 +166,7 @@ export default function CharacterGenerator() {
       setTimeout(() => setExportMessage(null), 1800)
     } catch (err) {
       console.error('PNG eksport fejlede:', err)
-      setExportMessage('PNG eksport fejlede — prøv igen når portrættet er færdigt')
+      setExportMessage('PNG eksport fejlede — prøv igen')
       setTimeout(() => setExportMessage(null), 3200)
     } finally {
       setExportingPng(false)
@@ -207,7 +207,7 @@ export default function CharacterGenerator() {
       setTimeout(() => setExportMessage(null), 1800)
     } catch (err) {
       console.error('PDF eksport fejlede:', err)
-      setExportMessage('PDF eksport fejlede — prøv igen når portrættet er færdigt')
+      setExportMessage('PDF eksport fejlede — prøv igen')
       setTimeout(() => setExportMessage(null), 3200)
     } finally {
       setExportingPdf(false)
