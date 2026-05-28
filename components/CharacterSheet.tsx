@@ -167,10 +167,10 @@ function TraitRow({ label, text }: { label: string; text: string }) {
   )
 }
 
-function Emblem({ character }: { character: Character }) {
+function Emblem({ character, pushToBottom = true }: { character: Character; pushToBottom?: boolean }) {
   const Icon = getEmblemIcon(character)
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'auto', paddingBottom: 8, paddingTop: 10 }}>
+    <div style={{ display: 'flex', justifyContent: 'center', marginTop: pushToBottom ? 'auto' : 16, paddingBottom: 8, paddingTop: 10 }}>
       <div style={{ position: 'relative', width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', background: [
         'radial-gradient(circle at 34% 28%, rgba(255,226,166,0.45) 0%, transparent 38%)',
         'radial-gradient(circle at 50% 56%, #d8b774 0%, #bd914d 42%, #7b4b1d 100%)',
@@ -184,12 +184,16 @@ function Emblem({ character }: { character: Character }) {
   )
 }
 
-interface Props { character: Character | null; isGenerating: boolean }
+interface Props { character: Character | null; isGenerating: boolean; layout?: 'panel' | 'stacked' }
 
-export default function CharacterSheet({ character, isGenerating }: Props) {
+export default function CharacterSheet({ character, isGenerating, layout = 'panel' }: Props) {
+  const isStacked = layout === 'stacked'
   if (isGenerating || !character) {
     return (
-      <div className="h-full flex flex-col items-center justify-center gap-3" style={{ background: PANEL_BG }}>
+      <div
+        className={isStacked ? 'w-full py-12 flex flex-col items-center justify-center gap-3' : 'h-full flex flex-col items-center justify-center gap-3'}
+        style={{ background: PANEL_BG }}
+      >
         <Compass size={34} style={{ color: 'rgba(201,168,76,0.18)' }} />
         <div className="font-cinzel text-xs tracking-widest animate-pulse" style={{ color: 'rgba(201,168,76,0.38)' }}>
           {isGenerating ? 'Konsulterer skæbnen…' : 'Generér en karakter'}
@@ -199,7 +203,7 @@ export default function CharacterSheet({ character, isGenerating }: Props) {
   }
 
   return (
-    <motion.div key={character.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className="h-full overflow-hidden" style={{ position: 'relative', background: PANEL_BG }}>
+    <motion.div key={character.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }} className={isStacked ? 'w-full' : 'h-full overflow-hidden'} style={{ position: 'relative', background: PANEL_BG }}>
       <div style={{ position: 'absolute', inset: 0, backgroundImage: `${NOISE_DARK}, ${FIBERS}`, backgroundSize: '220px 220px, 500px 260px', opacity: 0.92, pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: [
         'linear-gradient(to right, rgba(255,220,150,0.04), transparent 28%)',
@@ -207,7 +211,7 @@ export default function CharacterSheet({ character, isGenerating }: Props) {
         'radial-gradient(ellipse at 50% 100%, transparent 42%, rgba(0,0,0,0.42) 100%)',
       ].join(',') }} />
 
-      <div style={{ position: 'relative', zIndex: 2, height: '100%', display: 'flex', flexDirection: 'column', padding: '17px 15px 10px 15px' }}>
+      <div style={{ position: 'relative', zIndex: 2, height: isStacked ? 'auto' : '100%', display: 'flex', flexDirection: 'column', padding: isStacked ? '20px 20px 16px' : '17px 15px 10px 15px' }}>
         <div style={{ textAlign: 'center', paddingTop: 2 }}>
           <h1 className="font-cinzel-decorative uppercase" style={{ color: '#efe0bd', textShadow: '0 1px 9px rgba(0,0,0,0.96)', fontWeight: 900, fontSize: scaleName(character.name), letterSpacing: '0.045em', lineHeight: 0.96, wordBreak: 'break-word' }}>
             {character.name}
@@ -239,7 +243,7 @@ export default function CharacterSheet({ character, isGenerating }: Props) {
           </div>
         )}
 
-        <Emblem character={character} />
+        <Emblem character={character} pushToBottom={!isStacked} />
       </div>
     </motion.div>
   )
