@@ -11,6 +11,7 @@ export const maxDuration = 55
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const url = searchParams.get('url')
+  const filename = searchParams.get('filename') ?? 'portrait.jpg'
 
   if (!url) {
     return NextResponse.json({ error: 'Missing url parameter' }, { status: 400 })
@@ -44,6 +45,7 @@ export async function GET(req: NextRequest) {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=86400, immutable',
         'Access-Control-Allow-Origin': '*',
+        'Content-Disposition': `inline; filename="${filename}"`,
       },
     })
   } catch (err: unknown) {

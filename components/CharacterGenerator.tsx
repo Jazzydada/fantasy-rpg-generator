@@ -116,7 +116,7 @@ export default function CharacterGenerator() {
       }
       // Small delay so the loading animation renders before the URL sets
       setTimeout(() => {
-        const url = getPollinationsUrl(char.imagePrompt, q, forceNew)
+        const url = getPollinationsUrl(char.imagePrompt, q, forceNew, char.name)
         pendingCache.current = { key: cacheKey, url }
         setImageUrl(url)
       }, 50)
