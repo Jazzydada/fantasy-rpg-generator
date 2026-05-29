@@ -92,6 +92,16 @@ function scaleName(name: string) {
   return 'clamp(0.95rem, 2.35vw, 1.34rem)'
 }
 
+// Sub-title under the name: "Skovsalv · Præst" or "Halvling (Stouthjerte) · Hekseridder".
+// Long combinations would wrap and look broken — shrink font + letter-spacing
+// + decorative lines so it always fits one line in the narrow side panel.
+function scaleSubtitle(species: string, characterClass: string) {
+  const total = species.length + characterClass.length
+  if (total > 30) return { fontSize: 'clamp(0.40rem, 0.86vw, 0.50rem)', letterSpacing: '0.06em', lineWidth: 8 }
+  if (total > 22) return { fontSize: 'clamp(0.44rem, 0.96vw, 0.55rem)', letterSpacing: '0.09em', lineWidth: 12 }
+  return                  { fontSize: 'clamp(0.48rem, 1.08vw, 0.62rem)', letterSpacing: '0.13em', lineWidth: 18 }
+}
+
 function Rule({ label }: { label?: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '7px 0 6px' }}>
@@ -257,13 +267,18 @@ export default function CharacterSheet({ character, isGenerating, layout = 'pane
           <h1 className="font-cinzel-decorative uppercase" style={{ color: '#efe0bd', textShadow: '0 1px 9px rgba(0,0,0,0.96)', fontWeight: 900, fontSize: scaleName(character.name), letterSpacing: '0.045em', lineHeight: 0.96, wordBreak: 'break-word' }}>
             {character.name}
           </h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', marginTop: 7 }}>
-            <span style={{ width: 18, height: 1, background: 'rgba(201,168,76,0.43)' }} />
-            <p className="font-cinzel" style={{ color: 'rgba(211,181,113,0.58)', letterSpacing: '0.13em', fontSize: 'clamp(0.48rem, 1.08vw, 0.62rem)', margin: 0 }}>
-              {character.species} · {character.characterClass}
-            </p>
-            <span style={{ width: 18, height: 1, background: 'rgba(201,168,76,0.43)' }} />
-          </div>
+          {(() => {
+            const sub = scaleSubtitle(character.species, character.characterClass)
+            return (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', marginTop: 7 }}>
+                <span style={{ width: sub.lineWidth, height: 1, background: 'rgba(201,168,76,0.43)', flexShrink: 0 }} />
+                <p className="font-cinzel" style={{ color: 'rgba(211,181,113,0.58)', letterSpacing: sub.letterSpacing, fontSize: sub.fontSize, margin: 0, whiteSpace: 'nowrap' }}>
+                  {character.species} · {character.characterClass}
+                </p>
+                <span style={{ width: sub.lineWidth, height: 1, background: 'rgba(201,168,76,0.43)', flexShrink: 0 }} />
+              </div>
+            )
+          })()}
         </div>
 
         <FramedInfo character={character} />
