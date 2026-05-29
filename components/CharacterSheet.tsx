@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion'
 import {
   Anchor, BookOpen, Coins, Compass, Feather, Gem, Hammer, KeyRound,
-  Leaf, Music, Shield, ShipWheel, Skull, Sparkles, Swords, Waves,
+  Leaf, Music, Shield, Skull, Sparkles, Swords,
 } from 'lucide-react'
 import { modifier } from '@/lib/generator'
 import type { Character } from '@/lib/types'
@@ -29,12 +29,40 @@ const ABILITY_ROWS = [
 ]
 
 type IconType = React.ElementType
+type IconProps = { size?: number; strokeWidth?: number; style?: React.CSSProperties }
+
+// Custom illustrated sailing-ship medallion — matches the reference design
+// for Sømand backgrounds. Built to drop into the same Icon slot as Lucide.
+function ShipSvg({ size = 28, strokeWidth = 1.25, style }: IconProps) {
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" strokeWidth={strokeWidth}
+      strokeLinecap="round" strokeLinejoin="round"
+      xmlns="http://www.w3.org/2000/svg" style={style}
+    >
+      {/* Mast */}
+      <line x1="12" y1="3.5" x2="12" y2="16" />
+      {/* Top sail */}
+      <path d="M12 5 L16.5 10 L12 11 Z" fill="currentColor" fillOpacity="0.9" />
+      {/* Main sail */}
+      <path d="M7.5 8 L7.5 14 L12 15 L12 7 Z" fill="currentColor" fillOpacity="0.65" />
+      {/* Crossbar */}
+      <line x1="8" y1="8" x2="16.5" y2="8" strokeWidth={Math.max(0.6, strokeWidth * 0.6)} />
+      {/* Hull */}
+      <path d="M4.5 16 Q5 19 7 20 L17 20 Q19 19 19.5 16 Z" fill="currentColor" />
+      {/* Waves */}
+      <path d="M3 21.4 Q6 19.9 9 21.4 T15 21.4 T21 21.4" />
+      <path d="M2 22.6 Q5 21.4 8 22.6 T14 22.6 T20 22.6 T22 22.6" strokeWidth={Math.max(0.5, strokeWidth * 0.55)} opacity="0.7" />
+    </svg>
+  )
+}
 
 function getEmblemIcon(character: Character): IconType {
   const cls = character.characterClass
   const spc = character.species
   const bg = character.background
-  if (bg === 'Sømand') return ShipWheel
+  if (bg === 'Sømand') return ShipSvg
   if (cls === 'Barde') return Music
   if (cls === 'Slyngel') return KeyRound
   if (cls === 'Præst' || cls === 'Paladin') return Shield
@@ -138,11 +166,14 @@ function AbilityBox({ character }: { character: Character }) {
         {ABILITY_ROWS.map(({ abbr, key }) => {
           const score = scores[key]
           const hi = score === highest
+          const mod = modifier(score)
+          // Format with spaces to match reference: "+1" → "( + 1 )"
+          const modFormatted = `( ${mod[0]} ${mod.slice(1)} )`
           return (
-            <div key={abbr} style={{ display: 'grid', gridTemplateColumns: '2.45rem 1.65rem 2.5rem', alignItems: 'center', marginBottom: 1 }}>
+            <div key={abbr} style={{ display: 'grid', gridTemplateColumns: '2.45rem 1.65rem 2.85rem', alignItems: 'center', marginBottom: 1 }}>
               <span className="font-cinzel" style={{ fontSize: 'clamp(0.66rem, 1.38vw, 0.82rem)', fontWeight: 700, letterSpacing: '0.05em', color: hi ? '#1d0b01' : '#3d210d' }}>{abbr}</span>
               <span className="font-cinzel" style={{ fontSize: 'clamp(0.74rem, 1.55vw, 0.93rem)', fontWeight: 700, textAlign: 'right', color: '#1f0e05' }}>{score}</span>
-              <span className="font-crimson" style={{ fontSize: 'clamp(0.66rem, 1.35vw, 0.82rem)', textAlign: 'right', color: 'rgba(33,15,4,0.76)' }}>({modifier(score)})</span>
+              <span className="font-crimson" style={{ fontSize: 'clamp(0.66rem, 1.35vw, 0.82rem)', textAlign: 'right', color: 'rgba(33,15,4,0.76)' }}>{modFormatted}</span>
             </div>
           )
         })}
@@ -172,15 +203,23 @@ function TraitRow({ label, text }: { label: string; text: string }) {
 function Emblem({ character, pushToBottom = true }: { character: Character; pushToBottom?: boolean }) {
   const Icon = getEmblemIcon(character)
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', marginTop: pushToBottom ? 'auto' : 16, paddingBottom: 8, paddingTop: 10 }}>
-      <div style={{ position: 'relative', width: 64, height: 64, borderRadius: '50%', display: 'grid', placeItems: 'center', background: [
-        'radial-gradient(circle at 34% 28%, rgba(255,226,166,0.45) 0%, transparent 38%)',
-        'radial-gradient(circle at 50% 56%, #d8b774 0%, #bd914d 42%, #7b4b1d 100%)',
-      ].join(','), border: '2px solid rgba(46,22,5,0.82)', boxShadow: 'inset 0 2px 7px rgba(255,222,150,0.18), inset 0 -5px 14px rgba(0,0,0,0.5), 0 5px 20px rgba(0,0,0,0.92)' }}>
-        <div style={{ position: 'absolute', inset: 5, borderRadius: '50%', border: '1px solid rgba(48,23,7,0.42)' }} />
-        <div style={{ position: 'absolute', inset: 11, borderRadius: '50%', border: '1px solid rgba(48,23,7,0.24)' }} />
-        <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', backgroundImage: NOISE_PARCH, mixBlendMode: 'multiply', opacity: 0.5 }} />
-        <Icon size={28} strokeWidth={1.25} style={{ color: '#241003', filter: 'drop-shadow(0 1px 0 rgba(255,216,142,0.20))' }} />
+    <div style={{ display: 'flex', justifyContent: 'center', marginTop: pushToBottom ? 'auto' : 16, paddingBottom: 12, paddingTop: 14 }}>
+      <div style={{
+        position: 'relative', width: 88, height: 88, borderRadius: '50%',
+        display: 'grid', placeItems: 'center',
+        background: [
+          'radial-gradient(circle at 34% 28%, rgba(255,226,166,0.45) 0%, transparent 38%)',
+          'radial-gradient(circle at 50% 56%, #d8b774 0%, #bd914d 42%, #7b4b1d 100%)',
+        ].join(','),
+        border: '2px solid rgba(46,22,5,0.82)',
+        boxShadow: 'inset 0 2px 9px rgba(255,222,150,0.20), inset 0 -6px 18px rgba(0,0,0,0.55), 0 6px 24px rgba(0,0,0,0.95)',
+      }}>
+        {/* Decorative concentric rings — gives the engraved wax-seal feel */}
+        <div style={{ position: 'absolute', inset: 6, borderRadius: '50%', border: '1px solid rgba(48,23,7,0.48)' }} />
+        <div style={{ position: 'absolute', inset: 12, borderRadius: '50%', border: '1px solid rgba(48,23,7,0.28)' }} />
+        <div style={{ position: 'absolute', inset: 18, borderRadius: '50%', border: '0.6px dashed rgba(48,23,7,0.22)' }} />
+        <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', backgroundImage: NOISE_PARCH, mixBlendMode: 'multiply', opacity: 0.55 }} />
+        <Icon size={38} strokeWidth={1.25} style={{ color: '#241003', filter: 'drop-shadow(0 1px 0 rgba(255,216,142,0.22))' }} />
       </div>
     </div>
   )
