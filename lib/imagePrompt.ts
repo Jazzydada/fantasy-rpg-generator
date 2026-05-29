@@ -1,11 +1,25 @@
-// ─── In-session URL cache ────────────────────────────────────────────────────
+// ─── In-session URL cache (LRU, bounded) ────────────────────────────────────
+// Map preserves insertion order, so re-inserting on access bumps the key
+// to "most recently used". When the cap is reached, the oldest entry is evicted.
 const _urlCache = new Map<string, string>()
+const MAX_CACHE_ENTRIES = 50
 
 export function getCachedImageUrl(key: string): string | undefined {
-  return _urlCache.get(key)
+  const url = _urlCache.get(key)
+  if (url !== undefined) {
+    _urlCache.delete(key)
+    _urlCache.set(key, url)
+  }
+  return url
 }
 
 export function cacheImageUrl(key: string, url: string): void {
+  if (_urlCache.has(key)) {
+    _urlCache.delete(key)
+  } else if (_urlCache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = _urlCache.keys().next().value
+    if (oldest !== undefined) _urlCache.delete(oldest)
+  }
   _urlCache.set(key, url)
 }
 

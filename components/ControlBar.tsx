@@ -1,5 +1,6 @@
 'use client'
 
+import { memo } from 'react'
 import { motion } from 'framer-motion'
 import { Wand2, Image, Download, Bookmark, BookOpen, Loader2, FileText } from 'lucide-react'
 
@@ -67,7 +68,7 @@ function Btn({ onClick, disabled, loading, icon, label, primary, title }: BtnPro
   )
 }
 
-export default function ControlBar({
+function ControlBar({
   onGenerate, onRegenerateImage, onExport, onExportPdf, onSave, onShowSaved,
   isGenerating, isLoadingImage, exportingPng, exportingPdf, hasCharacter, savedCount,
   quality, onQualityChange,
@@ -123,3 +124,5 @@ export default function ControlBar({
     </div>
   )
 }
+
+export default memo(ControlBar)

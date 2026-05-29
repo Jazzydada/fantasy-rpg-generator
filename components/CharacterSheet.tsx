@@ -48,12 +48,14 @@ function getEmblemIcon(character: Character): IconType {
   return Compass
 }
 
+const TRAIT_ICON: Record<string, IconType> = {
+  PERSONLIGHEDSTRÆK: Compass,
+  IDEAL:             Leaf,
+  BÅND:              Anchor,
+  FEJL:              Coins,
+}
 function traitIcon(label: string): IconType {
-  if (label === 'PERSONLIGHEDSTRÆK') return Compass
-  if (label === 'IDEAL') return Leaf
-  if (label === 'BÅND') return Anchor
-  if (label === 'FEJL') return Coins
-  return BookOpen
+  return TRAIT_ICON[label] ?? BookOpen
 }
 
 function scaleName(name: string) {

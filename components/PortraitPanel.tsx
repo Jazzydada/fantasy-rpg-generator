@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, memo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Character } from '@/lib/types'
 
@@ -16,7 +16,7 @@ interface Props {
 
 const LOADING_RUNES = ['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚾ', 'ᛁ', 'ᛃ']
 
-export default function PortraitPanel({ character, imageUrl, isLoadingImage, imageStartedAt, quality, onImageLoad, onZoom }: Props) {
+function PortraitPanel({ character, imageUrl, isLoadingImage, imageStartedAt, quality, onImageLoad, onZoom }: Props) {
   // Remounted fresh for each imageUrl via key={imageUrl ?? 'empty'} in CharacterCard.
   const [imgLoaded, setImgLoaded] = useState(false)
   const [imgError,  setImgError]  = useState(false)
@@ -207,3 +207,5 @@ export default function PortraitPanel({ character, imageUrl, isLoadingImage, ima
     </div>
   )
 }
+
+export default memo(PortraitPanel)

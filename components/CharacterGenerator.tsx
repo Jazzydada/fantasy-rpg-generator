@@ -233,6 +233,12 @@ export default function CharacterGenerator() {
     setShowSaved(false)
   }, [])
 
+  // Stable identity callbacks for child memo to work correctly
+  const handleShowSaved   = useCallback(() => setShowSaved(true),   [])
+  const handleHideSaved   = useCallback(() => setShowSaved(false),  [])
+  const handleShowZoom    = useCallback(() => setShowZoom(true),    [])
+  const handleHideZoom    = useCallback(() => setShowZoom(false),   [])
+
   return (
     <div className="relative min-h-screen overflow-x-hidden" style={{ background: '#0d0b07' }}>
       <ParticleBackground />
@@ -308,7 +314,7 @@ export default function CharacterGenerator() {
           onExport={handleExportPng}
           onExportPdf={handleExportPdf}
           onSave={handleSave}
-          onShowSaved={() => setShowSaved(true)}
+          onShowSaved={handleShowSaved}
           isGenerating={isGenerating}
           isLoadingImage={isLoadingImage}
           exportingPng={exportingPng}
@@ -330,7 +336,7 @@ export default function CharacterGenerator() {
             imageStartedAt={imageStartedAt}
             quality={quality}
             onImageLoad={handleImageLoad}
-            onZoom={() => setShowZoom(true)}
+            onZoom={handleShowZoom}
           />
         </main>
 
@@ -349,7 +355,7 @@ export default function CharacterGenerator() {
             characters={savedCharacters}
             onLoad={handleLoad}
             onDelete={handleDelete}
-            onClose={() => setShowSaved(false)}
+            onClose={handleHideSaved}
           />
         )}
       </AnimatePresence>
@@ -357,7 +363,7 @@ export default function CharacterGenerator() {
       {/* ── Zoom modal ─────────────────────────────────────────────────────── */}
       <AnimatePresence>
         {showZoom && character && imageUrl && (
-          <PortraitZoomModal character={character} imageUrl={imageUrl} onClose={() => setShowZoom(false)} />
+          <PortraitZoomModal character={character} imageUrl={imageUrl} onClose={handleHideZoom} />
         )}
       </AnimatePresence>
     </div>
