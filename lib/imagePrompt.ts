@@ -116,9 +116,8 @@ export function generateImagePrompt(input: PromptInput): string {
     `setting: ${sceneDesc}`,
     `appearance detail: ${appearance}`,
     `signature object: ${inventoryItem}`,
-    'IMPORTANT COMPOSITION: character stands naturally on the RIGHT two thirds of the frame, full body visible head to feet, boots visible, expressive hands visible',
-    'LEFT third of the image must remain darker atmospheric environment and shadow, suitable for a parchment character sheet overlay, no face in the left third',
-    'natural asymmetrical stance, believable posture, not a centered studio portrait, environmental storytelling',
+    'COMPOSITION: character stands prominently in the center of the frame, full body visible from head to feet, boots and expressive hands clearly shown',
+    'rich atmospheric environment on both sides of the character, immersive environmental storytelling, asymmetrical natural pose',
     'lived-in costume design, layered garments, weathered leather, embroidered cloth, tiny metal fittings, worn straps, props, pouches, scuffs and patina',
     'highly detailed face, detailed hands, realistic anatomy, rich cloth folds, realistic materials, cinematic natural light, atmospheric depth',
     'storybook realism, grounded dark fantasy, premium Dungeons and Dragons sourcebook illustration, realistic painterly finish',
@@ -137,9 +136,9 @@ export function generateOpenAIPrompt(input: PromptInput): string {
   return (
     `Create a vertical 4:5 premium fantasy RPG sourcebook poster illustration of ${name}, a ${raceDesc} ${classDesc}. ` +
     `Setting: ${sceneDesc}. Appearance detail: ${appearance}. Signature object: ${inventoryItem}. Style: ${styleDesc}. ` +
-    `STRICT LAYOUT: the character must stand on the right two thirds of the image, visible from head to feet, boots and hands visible. ` +
-    `The left third must be mostly darker atmospheric background, shadow, fog, architecture or landscape only, with no important character anatomy there, because a parchment character sheet will cover it. ` +
-    `Make it feel like a finished D&D sourcebook painting, not a studio headshot: natural asymmetrical pose, environmental storytelling, lived-in costume layers, weathered leather, embroidered cloth, metal fittings, pouches, scuffs and patina. ` +
+    `The character stands prominently centered in the full composition, visible from head to feet with boots and hands clearly shown, natural asymmetrical pose. ` +
+    `Rich atmospheric environment frames the character on both sides, immersive environmental storytelling. ` +
+    `Make it feel like a finished D&D sourcebook painting, not a studio headshot: lived-in costume layers, weathered leather, embroidered cloth, metal fittings, pouches, scuffs and patina. ` +
     `Use cinematic natural light, realistic materials, rich depth, highly detailed face and hands, realistic painterly finish. ` +
     `No text, no letters, no UI, no frame, no watermark, no modern objects.`
   )

@@ -106,7 +106,7 @@ function ControlBar({
               borderRight: q === 'fast' ? '1px solid rgba(201,168,76,0.15)' : undefined,
               cursor: 'pointer',
             }}
-            title={q === 'fast' ? 'Pollinations · Hurtig preview — figur kan stå centreret' : 'OpenAI DALL-E 3 · Premium — figur positioneres korrekt til højre · kræver OPENAI_API_KEY'}
+            title={q === 'fast' ? 'Pollinations · Hurtig preview' : 'OpenAI gpt-image-1 · Premium kvalitet · kræver OPENAI_API_KEY'}
           >
             {q === 'fast' ? 'Pollinations' : 'OpenAI'}
           </button>

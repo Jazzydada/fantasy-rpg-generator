@@ -35,7 +35,7 @@ function toPromptInput(char: Character): PromptInput {
 }
 
 // ─── OpenAI image generation ─────────────────────────────────────────────────
-// Calls our /api/portrait POST endpoint which proxies to DALL-E 3.
+// Calls our /api/portrait POST endpoint which proxies to OpenAI gpt-image-1.
 // Returns the CDN URL of the generated image.
 async function fetchOpenAIImage(prompt: string): Promise<string> {
   const res = await fetch('/api/portrait', {
@@ -50,6 +50,128 @@ async function fetchOpenAIImage(prompt: string): Promise<string> {
   const data = await res.json() as { url: string }
   return data.url
 }
+
+// ─── START: html2canvas capture helpers ──────────────────────────────────────
+//
+// Root causes of the three export defects:
+//
+// 1. DARKNESS — CharacterCard wraps grain and vignette in <div> elements that
+//    use `mix-blend-mode: overlay`. html2canvas has only partial blend-mode
+//    support: it composites those layers as plain opaque overlays instead of
+//    blending them, which makes the entire export significantly darker.
+//    Fix: in `onclone`, hide every element whose computed mix-blend-mode is
+//    not 'normal' by forcing opacity:0.
+//
+// 2. SQUEEZING — html2canvas internally reads offsetWidth/offsetHeight, which
+//    does not account for the CSS `aspect-ratio` property or active CSS
+//    transforms (Framer Motion leaves a matrix() on the element even after
+//    animation). The card wrapper also renders a hidden mobile layout alongside
+//    the visible desktop layout; the hidden element can distort the measured
+//    bounding box. Fix: (a) target only the *visible* layout child, not the
+//    outer wrapper, and (b) pass explicit width/height from getBoundingClientRect
+//    so html2canvas always captures exactly what the browser rendered.
+//
+// 3. PORTRAIT PROPORTIONS — html2canvas ignores the CSS `object-fit: cover`
+//    and `object-position` properties. Portrait <img> elements render at their
+//    natural dimensions rather than being cropped to fill the container.
+//    Fix: in `onclone`, replace every object-fit:cover <img> with a <div>
+//    using `background-image + background-size:cover + background-position`,
+//    which html2canvas *can* render correctly.
+
+/** Returns the visible layout child of the CharacterCard wrapper.
+ *  The wrapper renders both mobile (md:hidden) and desktop (hidden md:block)
+ *  layouts simultaneously; CSS hides the inactive one. We must capture only
+ *  the visible child so that dimensions and proportions are correct. */
+function getVisibleCardLayout(wrapper: HTMLElement): HTMLElement {
+  for (const child of Array.from(wrapper.children) as HTMLElement[]) {
+    if (window.getComputedStyle(child).display !== 'none') return child
+  }
+  return wrapper
+}
+
+/** Captures an element to a canvas with all three defects corrected.
+ *  @param el     The element to capture (the visible card layout div).
+ *  @param scale  Pixel density multiplier: 2 = 2× retina, 3 = 3× ultra-HD.
+ *
+ *  Strategy for darkness fix:
+ *  html2canvas has ZERO blend-mode support (confirmed: "blend" not present in
+ *  html2canvas.js source). onclone-based fixes were unreliable because
+ *  document.implementation.createHTMLDocument() returns a document with
+ *  defaultView === null, making getComputedStyle return empty strings.
+ *
+ *  Reliable fix: mutate the REAL DOM before calling html2canvas. html2canvas
+ *  clones the live DOM as its first step — so any mutations we make before the
+ *  call are reflected in the clone. A finally-block restores all styles. */
+async function captureCardCanvas(el: HTMLElement, scale: number): Promise<HTMLCanvasElement> {
+  const { default: html2canvas } = await import('html2canvas')
+  const rect = el.getBoundingClientRect()
+
+  // ── START: pre-capture DOM mutations ──────────────────────────────────────
+  // 1. Blend-mode elements: hide them so html2canvas doesn't render them as
+  //    dark flat overlays. These are decorative grain/texture layers only.
+  type Stash = { node: HTMLElement; blendMode: string; opacity: string }
+  const stash: Stash[] = []
+  el.querySelectorAll<HTMLElement>('*').forEach(node => {
+    const blend = node.style.mixBlendMode
+    if (blend && blend !== 'normal') {
+      stash.push({ node, blendMode: blend, opacity: node.style.opacity })
+      node.style.mixBlendMode = 'normal'
+      node.style.opacity      = '0'
+    }
+  })
+
+  // 2. object-fit: cover images → replace with background-image divs.
+  //    html2canvas ignores object-fit/object-position entirely.
+  //    We do this in onclone (not live DOM) to avoid a layout flash,
+  //    but use class-name detection (reliable without computed styles).
+  // ── END: pre-capture DOM mutations ────────────────────────────────────────
+
+  let canvas: HTMLCanvasElement
+  try {
+    canvas = await html2canvas(el, {
+      scale,
+      width:  Math.round(rect.width),
+      height: Math.round(rect.height),
+      backgroundColor: '#0d0b07',
+      useCORS: true,
+      allowTaint: false,
+      imageTimeout: 30_000,
+      logging: false,
+      onclone: (clonedDoc: Document, cloned: HTMLElement) => {
+        // object-fit: cover fix — class-name check works without getComputedStyle
+        cloned.querySelectorAll<HTMLImageElement>('img').forEach(img => {
+          const isObjectCover =
+            img.classList.contains('object-cover') ||
+            img.style.objectFit === 'cover'
+          if (!isObjectCover) return
+          const objPos = img.style.objectPosition || 'center center'
+          const div = clonedDoc.createElement('div')
+          // Use explicit top/left/right/bottom — html2canvas does not parse
+          // the CSS `inset` shorthand (only knows `inset` as a box-shadow keyword)
+          div.style.position           = 'absolute'
+          div.style.top                = '0'
+          div.style.left               = '0'
+          div.style.right              = '0'
+          div.style.bottom             = '0'
+          div.style.backgroundImage    = `url("${img.src}")`
+          div.style.backgroundSize     = 'cover'
+          div.style.backgroundPosition = objPos
+          div.style.backgroundRepeat   = 'no-repeat'
+          img.parentElement?.replaceChild(div, img)
+        })
+      },
+    })
+  } finally {
+    // ── Restore all mutated styles ─────────────────────────────────────────
+    stash.forEach(({ node, blendMode, opacity }) => {
+      node.style.mixBlendMode = blendMode
+      node.style.opacity      = opacity
+    })
+  }
+
+  return canvas
+}
+// ─── END: html2canvas capture helpers ────────────────────────────────────────
 
 export default function CharacterGenerator() {
   const [character,      setCharacter]      = useState<Character | null>(null)
@@ -90,7 +212,7 @@ export default function CharacterGenerator() {
     setImageError(null)
 
     if (q === 'high') {
-      // ── OpenAI DALL-E 3 path ──────────────────────────────────────────
+      // ── OpenAI gpt-image-1 path ──────────────────────────────────────────
       try {
         const prompt = generateOpenAIPrompt(toPromptInput(char))
         const url    = await fetchOpenAIImage(prompt)
@@ -149,15 +271,10 @@ export default function CharacterGenerator() {
     }
     setExportingPng(true)
     try {
-      const html2canvas = (await import('html2canvas')).default
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 2,
-        backgroundColor: '#0d0b07',
-        useCORS: true,
-        allowTaint: false,
-        imageTimeout: 30_000,
-        logging: false,
-      })
+      // START: fixed PNG capture
+      const target = getVisibleCardLayout(cardRef.current)
+      const canvas = await captureCardCanvas(target, 2) // 2× retina; change to 3 for ultra-HD
+      // END: fixed PNG capture
       const link = document.createElement('a')
       link.download = `${character.name.replace(/\s+/g, '-').toLowerCase()}-karakterkort.png`
       link.href = canvas.toDataURL('image/png')
@@ -182,18 +299,11 @@ export default function CharacterGenerator() {
     }
     setExportingPdf(true)
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import('html2canvas'),
-        import('jspdf'),
-      ])
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 2,
-        backgroundColor: '#0d0b07',
-        useCORS: true,
-        allowTaint: false,
-        imageTimeout: 30_000,
-        logging: false,
-      })
+      // START: fixed PDF capture
+      const [{ jsPDF }] = await Promise.all([import('jspdf')])
+      const target = getVisibleCardLayout(cardRef.current)
+      const canvas  = await captureCardCanvas(target, 2)
+      // END: fixed PDF capture
       const imgData = canvas.toDataURL('image/png')
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
       const pw = pdf.internal.pageSize.getWidth()
@@ -343,7 +453,7 @@ export default function CharacterGenerator() {
         {/* ── Footer ─────────────────────────────────────────────────────────── */}
         <footer className="py-4 text-center">
           <p className="font-cinzel uppercase tracking-widest" style={{ fontSize: '0.5rem', color: 'rgba(201,168,76,0.15)' }}>
-            Portrætter: Pollinations.ai (hurtig) · OpenAI DALL-E 3 (premium)
+            Portrætter: Pollinations.ai (hurtig) · OpenAI gpt-image-1 (premium)
           </p>
         </footer>
       </div>

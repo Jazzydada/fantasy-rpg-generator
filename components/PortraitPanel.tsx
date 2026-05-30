@@ -98,7 +98,7 @@ function PortraitPanel({ character, imageUrl, isLoadingImage, imageStartedAt, qu
             alt={character.name}
             crossOrigin="anonymous"
             className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: 'right center' }}
+            style={{ objectPosition: 'center center' }}
           />
         </div>
       )}

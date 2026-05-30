@@ -136,16 +136,10 @@ const CharacterCard = forwardRef<HTMLDivElement, Props>(function CharacterCard(
           boxShadow: SHADOW,
         }}
       >
-        <div style={{ position: 'absolute', inset: 0, zIndex: 1 }}>
+        {/* Portrait lives in the right 67.5% — the sheet never overlaps it */}
+        <div style={{ position: 'absolute', top: 0, left: '32.5%', right: 0, bottom: 0, zIndex: 1 }}>
           <PortraitPanel key={imageUrl ?? 'empty'} {...portraitProps} />
         </div>
-
-        {/* Shadow under the sheet area so generated art behaves like background art */}
-        <div style={{
-          position: 'absolute', top: 0, left: 0, width: '49%', height: '100%',
-          zIndex: 5, pointerEvents: 'none',
-          background: 'linear-gradient(to right, rgba(4,3,1,0.92) 0%, rgba(4,3,1,0.74) 37%, rgba(4,3,1,0.16) 82%, transparent 100%)',
-        }} />
 
         {/* Left printed sheet */}
         <div style={{

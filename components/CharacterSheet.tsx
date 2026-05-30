@@ -13,10 +13,11 @@ const NOISE_PARCH = `url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns=
 const FIBERS = `url("data:image/svg+xml,%3Csvg viewBox='0 0 500 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018 0.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.08'/%3E%3C/svg%3E")`
 
 const PANEL_BG = [
-  'radial-gradient(ellipse at 0% 0%, rgba(69,33,7,0.55) 0%, transparent 45%)',
-  'radial-gradient(ellipse at 90% 4%, rgba(39,18,5,0.48) 0%, transparent 42%)',
-  'radial-gradient(ellipse at 4% 96%, rgba(48,20,4,0.54) 0%, transparent 42%)',
-  'linear-gradient(172deg, #21170a 0%, #171006 36%, #0d0904 74%, #090604 100%)',
+  'radial-gradient(ellipse at 0% 0%, rgba(88,44,9,0.70) 0%, transparent 48%)',
+  'radial-gradient(ellipse at 90% 4%, rgba(54,26,6,0.58) 0%, transparent 42%)',
+  'radial-gradient(ellipse at 4% 96%, rgba(64,30,6,0.64) 0%, transparent 45%)',
+  'radial-gradient(ellipse at 52% 52%, rgba(30,15,4,0.40) 0%, transparent 62%)',
+  'linear-gradient(172deg, #271c0e 0%, #1c1309 36%, #110b05 74%, #0a0604 100%)',
 ].join(',')
 
 const ABILITY_ROWS = [
@@ -171,7 +172,17 @@ function AbilityBox({ character }: { character: Character }) {
     >
       <div style={{ position: 'absolute', inset: 0, backgroundImage: `${NOISE_PARCH}, ${FIBERS}`, backgroundSize: '260px 260px, 500px 260px', mixBlendMode: 'multiply', opacity: 0.68 }} />
       <div style={{ position: 'absolute', inset: 4, border: '1px solid rgba(72,40,10,0.16)' }} />
-      <Rule label="EVNEPOINT" />
+      {/* Corner ornaments — old illustrated map feel */}
+      <span style={{ position: 'absolute', top: 2, left: 3,  fontSize: '0.42rem', color: 'rgba(48,23,7,0.52)', pointerEvents: 'none', lineHeight: 1 }}>✦</span>
+      <span style={{ position: 'absolute', top: 2, right: 3, fontSize: '0.42rem', color: 'rgba(48,23,7,0.52)', pointerEvents: 'none', lineHeight: 1 }}>✦</span>
+      <span style={{ position: 'absolute', bottom: 2, left: 3,  fontSize: '0.42rem', color: 'rgba(48,23,7,0.52)', pointerEvents: 'none', lineHeight: 1 }}>✦</span>
+      <span style={{ position: 'absolute', bottom: 2, right: 3, fontSize: '0.42rem', color: 'rgba(48,23,7,0.52)', pointerEvents: 'none', lineHeight: 1 }}>✦</span>
+      {/* Dark-ink header — must contrast against the parchment-gold background */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7, margin: '4px 0 5px', position: 'relative', zIndex: 1 }}>
+        <span style={{ flex: 1, height: 1, background: 'linear-gradient(to right, transparent, rgba(48,22,6,0.40))' }} />
+        <span className="font-cinzel" style={{ color: 'rgba(30,12,2,0.82)', letterSpacing: '0.26em', fontSize: '0.43rem', whiteSpace: 'nowrap' }}>EVNEPOINT</span>
+        <span style={{ flex: 1, height: 1, background: 'linear-gradient(to left, transparent, rgba(48,22,6,0.40))' }} />
+      </div>
       <div style={{ position: 'relative', zIndex: 1, padding: '0 3px 1px' }}>
         {ABILITY_ROWS.map(({ abbr, key }) => {
           const score = scores[key]
@@ -205,6 +216,42 @@ function TraitRow({ label, text }: { label: string; text: string }) {
           <span style={{ flex: 1, height: 1, background: 'linear-gradient(to right, rgba(181,136,65,0.42), transparent)' }} />
         </div>
         <p className="font-crimson" style={{ color: '#e1d2b2', fontSize: 'clamp(0.56rem, 1.18vw, 0.70rem)', lineHeight: 1.34, margin: 0 }}>{text}</p>
+      </div>
+    </div>
+  )
+}
+
+// A single framed container for all four character-trait rows.
+// The double inner border + corner ornaments give the "tapestry placard" feel
+// from the reference designs rather than bare unframed rows.
+function TraitsPanel({ character }: { character: Character }) {
+  const orn: React.CSSProperties = {
+    position: 'absolute', fontSize: '0.44rem', color: 'rgba(171,127,55,0.58)',
+    lineHeight: 1, pointerEvents: 'none',
+  }
+  return (
+    <div style={{
+      position: 'relative',
+      marginTop: 7,
+      border: '1px solid rgba(151,107,50,0.54)',
+      background: 'rgba(7,4,2,0.48)',
+      boxShadow: 'inset 0 0 22px rgba(0,0,0,0.70), 0 2px 8px rgba(0,0,0,0.50)',
+      padding: '2px 9px 8px',
+    }}>
+      {/* Inner border — tapestry double-frame */}
+      <div style={{ position: 'absolute', inset: 4, border: '1px solid rgba(151,107,50,0.18)', pointerEvents: 'none' }} />
+      {/* Paper texture */}
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: NOISE_DARK, opacity: 0.68, pointerEvents: 'none' }} />
+      {/* Corner ornaments */}
+      <span style={{ ...orn, top: 1, left: 2 }}>✦</span>
+      <span style={{ ...orn, top: 1, right: 2 }}>✦</span>
+      <span style={{ ...orn, bottom: 1, left: 2 }}>✦</span>
+      <span style={{ ...orn, bottom: 1, right: 2 }}>✦</span>
+      <div style={{ position: 'relative', zIndex: 1 }}>
+        <TraitRow label="PERSONLIGHEDSTRÆK" text={character.personalityTrait} />
+        <TraitRow label="IDEAL" text={character.ideal} />
+        <TraitRow label="BÅND" text={character.bond} />
+        <TraitRow label="FEJL" text={character.flaw} />
       </div>
     </div>
   )
@@ -284,12 +331,7 @@ export default function CharacterSheet({ character, isGenerating, layout = 'pane
         <FramedInfo character={character} />
         <AbilityBox character={character} />
 
-        <div style={{ marginTop: 2 }}>
-          <TraitRow label="PERSONLIGHEDSTRÆK" text={character.personalityTrait} />
-          <TraitRow label="IDEAL" text={character.ideal} />
-          <TraitRow label="BÅND" text={character.bond} />
-          <TraitRow label="FEJL" text={character.flaw} />
-        </div>
+        <TraitsPanel character={character} />
 
         {character.companion && (
           <div style={{ marginTop: 16 }}>
