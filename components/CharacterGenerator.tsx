@@ -101,10 +101,19 @@ function getVisibleCardLayout(wrapper: HTMLElement): HTMLElement {
  *
  *  Reliable fix: mutate the REAL DOM before calling html2canvas. html2canvas
  *  clones the live DOM as its first step — so any mutations we make before the
- *  call are reflected in the clone. A finally-block restores all styles. */
+ *  call are reflected in the clone. A finally-block restores all styles.
+ *
+ *  Post-processing: apply brightness(115%) contrast(105%) via Canvas 2D filter
+ *  to compensate for html2canvas not rendering CSS blend-mode layers that
+ *  normally lighten the card in the browser. */
 async function captureCardCanvas(el: HTMLElement, scale: number): Promise<HTMLCanvasElement> {
   const { default: html2canvas } = await import('html2canvas')
   const rect = el.getBoundingClientRect()
+
+  // ── START: pre-capture logging ─────────────────────────────────────────────
+  console.log('PNG export started')
+  console.log('Export element size:', Math.round(rect.width), '×', Math.round(rect.height))
+  // ── END: pre-capture logging ───────────────────────────────────────────────
 
   // ── START: pre-capture DOM mutations ──────────────────────────────────────
   // 1. Blend-mode elements: hide them so html2canvas doesn't render them as
@@ -126,13 +135,17 @@ async function captureCardCanvas(el: HTMLElement, scale: number): Promise<HTMLCa
   //    but use class-name detection (reliable without computed styles).
   // ── END: pre-capture DOM mutations ────────────────────────────────────────
 
-  let canvas: HTMLCanvasElement
+  let rawCanvas: HTMLCanvasElement
   try {
-    canvas = await html2canvas(el, {
+    // ── START: html2canvas call ────────────────────────────────────────────
+    // backgroundColor: null — let html2canvas pick up the element's actual
+    // background color from the DOM instead of forcing a dark solid fill.
+    // A forced '#0d0b07' was making the export darker than the browser preview.
+    rawCanvas = await html2canvas(el, {
       scale,
       width:  Math.round(rect.width),
       height: Math.round(rect.height),
-      backgroundColor: '#0d0b07',
+      backgroundColor: null,
       useCORS: true,
       allowTaint: false,
       imageTimeout: 30_000,
@@ -161,6 +174,7 @@ async function captureCardCanvas(el: HTMLElement, scale: number): Promise<HTMLCa
         })
       },
     })
+    // ── END: html2canvas call ──────────────────────────────────────────────
   } finally {
     // ── Restore all mutated styles ─────────────────────────────────────────
     stash.forEach(({ node, blendMode, opacity }) => {
@@ -169,7 +183,22 @@ async function captureCardCanvas(el: HTMLElement, scale: number): Promise<HTMLCa
     })
   }
 
-  return canvas
+  console.log('Export canvas size:', rawCanvas.width, '×', rawCanvas.height)
+
+  // ── START: brightness post-processing ─────────────────────────────────────
+  // html2canvas skips CSS blend-mode layers that normally brighten the card
+  // (grain overlay with mix-blend-mode:overlay). Compensate with a canvas
+  // filter pass so the exported image matches the browser's visual appearance.
+  const brightCanvas = document.createElement('canvas')
+  brightCanvas.width  = rawCanvas.width
+  brightCanvas.height = rawCanvas.height
+  const ctx = brightCanvas.getContext('2d')!
+  ctx.filter = 'brightness(115%) contrast(105%)'
+  ctx.drawImage(rawCanvas, 0, 0)
+  // ── END: brightness post-processing ───────────────────────────────────────
+
+  console.log('PNG export completed')
+  return brightCanvas
 }
 // ─── END: html2canvas capture helpers ────────────────────────────────────────
 
